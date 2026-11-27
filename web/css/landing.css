@@ -1,0 +1,2131 @@
+/* ==========================================================================
+   ENVORA — Cinematic Landing Page Stylesheet
+   Continuous Camera Motion · Rectangular Media Frames · 3D Perspective Stage
+   ENVORA Light Design System: Soft Ivory (#FBF9F2), Cream (#F7F3E8), Warm Beige (#E9E0CC), Light Sage (#E7EBD9)
+   Dark Charcoal (#292D22), Deep Olive Accent (#3F4D27), Olive (#667A3E), Sage (#9AA77A)
+   ========================================================================== */
+
+/* ----------------------------------------------------------------------------
+   1. Base & Reset — Canonical Light Palette
+   ---------------------------------------------------------------------------- */
+:root {
+  --color-canvas-light: #FBF9F2;
+  --color-canvas-cream: #F7F3E8;
+  --color-surface-glass: rgba(251, 249, 242, 0.92);
+  --color-surface-card: rgba(247, 243, 232, 0.96);
+  --color-border-subtle: rgba(63, 77, 39, 0.18);
+  --color-border-accent: rgba(102, 122, 62, 0.35);
+
+  --color-primary: #3F4D27;
+  --color-olive: #667A3E;
+  --color-sage: #9AA77A;
+  --color-warm-beige: #E9E0CC;
+  --color-light-sage: #E7EBD9;
+  --color-cream: #F7F3E8;
+  --color-soft-ivory: #FBF9F2;
+  --color-dark-text: #292D22;
+  --color-muted-text: #777866;
+  --color-amber-alert: #C88A2E;
+
+  --font-main: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+html.landing-root,
+body.landing-body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--color-canvas-light);
+  color: var(--color-dark-text);
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Accessibility Skip Link */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sr-only:focus {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  width: auto;
+  height: auto;
+  padding: 12px 24px;
+  background-color: var(--color-primary);
+  color: var(--color-soft-ivory);
+  font-weight: 600;
+  z-index: 1000;
+  border-radius: 4px;
+  clip: auto;
+}
+
+/* ----------------------------------------------------------------------------
+   2. Restrained Minimal Header (Light Theme, Auto-Hides after Opening Hero)
+   ---------------------------------------------------------------------------- */
+.landing-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  z-index: 100;
+  background: rgba(251, 249, 242, 0.92);
+  border-bottom: 1px solid rgba(63, 77, 39, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.landing-header.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-100%);
+}
+
+.landing-header-container {
+  max-width: 1440px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.landing-brand-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--color-dark-text);
+  text-decoration: none;
+}
+
+.landing-nav {
+  display: flex;
+  gap: 2rem;
+}
+
+.landing-nav-link {
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted-text);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 200ms ease;
+}
+
+.landing-nav-link:hover,
+.landing-nav-link.active {
+  color: var(--color-primary);
+}
+
+.landing-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.825rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background-color: var(--color-olive);
+  color: var(--color-soft-ivory);
+  border-radius: 9999px;
+  text-decoration: none;
+  box-shadow: 0 2px 8px rgba(102, 122, 62, 0.25);
+  transition: background-color 200ms ease, transform 150ms ease;
+}
+
+.landing-cta-btn:hover {
+  background-color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+/* ----------------------------------------------------------------------------
+   3. Main Cinematic Viewport & 3D Camera Stage (Light Soft Ivory Canvas)
+   ---------------------------------------------------------------------------- */
+.cinematic-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--color-canvas-light);
+  background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FBF9F2 50%, #F4EFE2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cinematic-camera {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+  perspective-origin: 50% 50%;
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+/* Base Scene Layer */
+.cinematic-scene {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  box-sizing: border-box;
+  padding: 4.5rem 2rem 3.5rem;
+  will-change: opacity, transform;
+}
+
+.cinematic-scene.is-active {
+  pointer-events: auto;
+}
+
+/* Common Typography & Accents */
+.text-accent-olive {
+  color: var(--color-primary);
+}
+
+.sample-data-tag {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(102, 122, 62, 0.1);
+  color: var(--color-olive);
+  border: 1px solid rgba(102, 122, 62, 0.25);
+  display: inline-block;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.75rem 1.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 9999px;
+  text-decoration: none;
+  transition: all 200ms ease;
+}
+
+.btn-primary {
+  background: var(--color-olive);
+  color: var(--color-soft-ivory);
+  box-shadow: 0 4px 16px rgba(102, 122, 62, 0.28);
+}
+
+.btn-primary:hover {
+  background: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  background: var(--color-cream);
+  color: var(--color-dark-text);
+  border: 1px solid rgba(63, 77, 39, 0.25);
+}
+
+.btn-ghost:hover {
+  background: var(--color-warm-beige);
+}
+
+/* ----------------------------------------------------------------------------
+   4. Clean Rectangular Media Frame Component (Light Architecture)
+   ---------------------------------------------------------------------------- */
+.cinematic-media-frame {
+  position: relative;
+  background: var(--color-cream);
+  border: 1px solid rgba(63, 77, 39, 0.2);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(41, 45, 34, 0.09), 0 1px 3px rgba(41, 45, 34, 0.04);
+  box-sizing: border-box;
+}
+
+.media-frame-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.media-frame-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  position: absolute;
+  inset: 0;
+}
+
+.frame-hero .media-frame-img,
+.frame-return .media-frame-img {
+  object-position: center 45%;
+}
+
+.frame-compact .media-frame-img {
+  object-position: center 50%;
+}
+
+.frame-wide-display .media-frame-img {
+  object-position: center 45%;
+}
+
+.media-frame-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(251, 249, 242, 0.05) 0%, rgba(41, 45, 34, 0.12) 100%);
+  pointer-events: none;
+}
+
+/* ----------------------------------------------------------------------------
+   5. Scene 00: Opening Hero (Soft Ivory Canvas, Dark Editorial Typography)
+   ---------------------------------------------------------------------------- */
+.scene-hero .hero-content {
+  width: 100%;
+  max-width: 1560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hero-text-block {
+  max-width: 920px;
+  margin-bottom: 1.25rem;
+}
+
+.hero-headline {
+  font-size: clamp(2.5rem, 4.4vw, 3.85rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.025em;
+  color: var(--color-dark-text);
+}
+
+.hero-subtitle {
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  color: var(--color-muted-text);
+  line-height: 1.5;
+  margin: 0 0 1rem;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 0.5rem;
+}
+
+.hero-media-wrapper {
+  position: relative;
+  width: clamp(340px, 68vw, 1280px);
+  height: clamp(220px, 58vh, 660px);
+  margin-top: 0.75rem;
+}
+
+.frame-hero {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+}
+
+.media-frame-hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  box-sizing: border-box;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-primary);
+  background: linear-gradient(180deg, rgba(251, 249, 242, 0.88) 0%, transparent 25%, transparent 75%, rgba(251, 249, 242, 0.92) 100%);
+}
+
+.hud-top-bar,
+.hud-bottom-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hud-crosshairs {
+  position: absolute;
+  inset: 15%;
+  border: 1px dashed rgba(63, 77, 39, 0.25);
+  pointer-events: none;
+}
+
+.crosshair-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-top: 1.5px solid var(--color-primary);
+  border-left: 1.5px solid var(--color-primary);
+}
+
+.hud-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hud-metric-label {
+  font-size: 0.55rem;
+  color: var(--color-muted-text);
+}
+
+.hud-metric-val {
+  font-weight: 600;
+  color: var(--color-dark-text);
+}
+
+/* ----------------------------------------------------------------------------
+   6. Scene 01: Device Focus (Warm Cream Background, Subtle Border, Natural Shadow)
+   ---------------------------------------------------------------------------- */
+.focused-media-container {
+  width: clamp(360px, 82vw, 1560px);
+  height: clamp(240px, 78vh, 860px);
+}
+
+.frame-focused {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+}
+
+.media-frame-split {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr clamp(240px, 22vw, 360px);
+}
+
+.media-primary-stream {
+  position: relative;
+  overflow: hidden;
+}
+
+.media-stream-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  position: absolute;
+  inset: 0;
+}
+
+.stream-telemetry-hud {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  right: 1.5rem;
+  background: rgba(251, 249, 242, 0.94);
+  backdrop-filter: blur(8px);
+  padding: 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(63, 77, 39, 0.2);
+  box-shadow: 0 4px 16px rgba(41, 45, 34, 0.08);
+}
+
+.stream-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-primary);
+}
+
+.stream-telemetry-grid {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.hud-chip {
+  display: flex;
+  flex-direction: column;
+}
+
+.chip-label {
+  font-size: 0.6rem;
+  color: var(--color-muted-text);
+  font-family: var(--font-mono);
+}
+
+.chip-val {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-dark-text);
+}
+
+/* Context Drawer (Light Surface) */
+.media-context-drawer {
+  background: var(--color-soft-ivory);
+  border-left: 1px solid rgba(63, 77, 39, 0.15);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.drawer-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  display: block;
+  color: var(--color-dark-text);
+}
+
+.drawer-sub {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--color-muted-text);
+}
+
+.drawer-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.drawer-item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
+  background: var(--color-cream);
+  border: 1px solid rgba(63, 77, 39, 0.1);
+}
+
+.item-icon-circ {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(102, 122, 62, 0.15);
+  border: 1px solid var(--color-olive);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.item-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.item-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-dark-text);
+}
+
+.item-val {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--color-muted-text);
+}
+
+.footer-tip {
+  font-size: 0.75rem;
+  color: var(--color-muted-text);
+  line-height: 1.4;
+}
+
+/* ----------------------------------------------------------------------------
+   7. Scene 02: Editorial Feature Section (Soft Ivory Canvas, Beige Surfaces)
+   ---------------------------------------------------------------------------- */
+.editorial-quad-grid {
+  width: 100%;
+  max-width: min(1760px, 94vw);
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  grid-template-rows: auto auto;
+  gap: clamp(1.25rem, 2vh, 2rem) clamp(1.5rem, 2.5vw, 2.75rem);
+  align-items: center;
+}
+
+.editorial-quad-header {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.editorial-main-headline {
+  font-size: clamp(2.4rem, 4vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.025em;
+  color: var(--color-dark-text);
+}
+
+.editorial-quad-intro {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.editorial-intro-p {
+  font-size: clamp(1.05rem, 1.25vw, 1.22rem);
+  line-height: 1.6;
+  color: var(--color-muted-text);
+  margin: 0;
+}
+
+.editorial-quad-device {
+  grid-column: 1;
+  grid-row: 2;
+  height: clamp(460px, 66vh, 680px);
+}
+
+.frame-compact {
+  height: 100%;
+  border-radius: 18px;
+}
+
+.frame-inner-suggestions {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.suggestion-chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  background: var(--color-cream);
+  border: 1px solid rgba(63, 77, 39, 0.25);
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  color: var(--color-primary);
+  box-shadow: 0 2px 8px rgba(41, 45, 34, 0.08);
+}
+
+.s-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-olive);
+}
+
+.suggestion-card {
+  background: var(--color-soft-ivory);
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(63, 77, 39, 0.16);
+  box-shadow: 0 4px 14px rgba(41, 45, 34, 0.08);
+}
+
+.s-title {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 3px;
+  color: var(--color-dark-text);
+}
+
+.s-desc {
+  font-size: 0.7rem;
+  color: var(--color-muted-text);
+  font-family: var(--font-mono);
+  line-height: 1.35;
+}
+
+.frame-lower-hud {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: rgba(251, 249, 242, 0.94);
+  border: 1px solid rgba(63, 77, 39, 0.2);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-dark-text);
+  box-shadow: 0 4px 12px rgba(41, 45, 34, 0.08);
+}
+
+.hud-inline-data {
+  color: var(--color-dark-text);
+  font-weight: 600;
+}
+
+.editorial-quad-feature {
+  grid-column: 2;
+  grid-row: 2;
+  height: clamp(460px, 66vh, 680px);
+}
+
+.feature-detail-card {
+  background: var(--color-warm-beige);
+  border: 1px solid rgba(63, 77, 39, 0.16);
+  border-radius: 18px;
+  padding: clamp(2rem, 3.2vw, 3.25rem);
+  box-shadow: 0 10px 28px rgba(41, 45, 34, 0.07);
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.detail-icon-badge {
+  color: var(--color-primary);
+  margin-bottom: 1rem;
+}
+
+.detail-card-title {
+  font-size: clamp(1.45rem, 1.8vw, 1.85rem);
+  font-weight: 700;
+  margin: 0 0 1rem;
+  color: var(--color-dark-text);
+  line-height: 1.2;
+}
+
+.detail-card-p {
+  font-size: clamp(1rem, 1.15vw, 1.12rem);
+  line-height: 1.65;
+  color: var(--color-muted-text);
+  margin: 0;
+}
+
+/* ----------------------------------------------------------------------------
+   8. Scene 03: Dual Feature Panels (Warm Beige & Soft Ivory Asymmetrical Panels)
+   ---------------------------------------------------------------------------- */
+.dual-panels-container {
+  width: 100%;
+  max-width: min(1760px, 94vw);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1.75rem, 2.5vw, 3rem);
+}
+
+.asym-panel {
+  background: var(--color-cream);
+  border: 1px solid rgba(63, 77, 39, 0.18);
+  border-radius: 22px;
+  padding: clamp(2rem, 2.8vw, 3.25rem);
+  box-shadow: 0 14px 36px rgba(41, 45, 34, 0.07);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: clamp(580px, 78vh, 820px);
+  box-sizing: border-box;
+}
+
+.panel-meta-header {
+  margin-bottom: 1.5rem;
+}
+
+.panel-left .panel-meta-header {
+  margin-bottom: 2rem;
+}
+
+.panel-right .panel-meta-header {
+  margin-top: 2rem;
+  margin-bottom: 0;
+}
+
+.panel-icon-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(102, 122, 62, 0.12);
+  border: 1px solid var(--color-olive);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  margin-bottom: 1rem;
+}
+
+.panel-icon-circle.accent-amber {
+  background: rgba(200, 138, 46, 0.12);
+  border-color: var(--color-amber-alert);
+  color: #8A5812;
+}
+
+.panel-title {
+  font-size: clamp(1.4rem, 1.8vw, 1.75rem);
+  font-weight: 700;
+  margin: 0 0 0.6rem;
+  color: var(--color-dark-text);
+  line-height: 1.25;
+}
+
+.panel-desc {
+  font-size: clamp(0.92rem, 1.05vw, 1.02rem);
+  line-height: 1.55;
+  color: var(--color-muted-text);
+  margin: 0;
+}
+
+.panel-media-viewport {
+  position: relative;
+  height: clamp(340px, 46vh, 480px);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.frame-panel {
+  width: 100%;
+  height: 100%;
+  background: var(--color-soft-ivory);
+}
+
+.opacity-40 {
+  opacity: 0.75;
+}
+
+.sparkline-strip-wrapper {
+  position: absolute;
+  inset: 0;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(251, 249, 242, 0.90) 0%, rgba(247, 243, 232, 0.96) 100%);
+}
+
+.sparkline-metric-row {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  font-family: var(--font-mono);
+}
+
+.sm-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.sm-label {
+  font-size: 0.65rem;
+  color: var(--color-muted-text);
+  letter-spacing: 0.05em;
+}
+
+.sm-val {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-dark-text);
+}
+
+.sparkline-svg {
+  width: 100%;
+  height: clamp(220px, 30vh, 320px);
+}
+
+/* ----------------------------------------------------------------------------
+   9. Scene 04: Four-Card Feature Gallery (Cream Background, Light Feature Cards)
+   ---------------------------------------------------------------------------- */
+.gallery-wrapper {
+  width: 100%;
+  max-width: min(1760px, 95vw);
+}
+
+.gallery-header-row {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 2rem;
+  margin-bottom: 2rem;
+  align-items: flex-end;
+}
+
+.gallery-main-heading {
+  font-size: clamp(2.4rem, 3.8vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0;
+  letter-spacing: -0.025em;
+  color: var(--color-dark-text);
+}
+
+.gallery-intro-text {
+  font-size: clamp(1rem, 1.15vw, 1.15rem);
+  line-height: 1.6;
+  color: var(--color-muted-text);
+  margin: 0;
+}
+
+.gallery-cards-staggered {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(1.2rem, 1.8vw, 2.25rem);
+  margin-bottom: 2rem;
+}
+
+.stagger-card {
+  background: var(--color-soft-ivory);
+  border: 1px solid rgba(63, 77, 39, 0.16);
+  border-radius: 18px;
+  padding: clamp(1.1rem, 1.4vw, 1.5rem);
+  box-shadow: 0 10px 28px rgba(41, 45, 34, 0.07);
+  min-height: clamp(500px, 64vh, 640px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  will-change: transform;
+}
+
+/* Non-Uniform Vertical Alignments (Reference-Matched Stagger) */
+.card-pos-1 {
+  transform: translateY(-36px);
+}
+
+.card-pos-2 {
+  transform: translateY(-14px);
+}
+
+.card-pos-3 {
+  transform: translateY(48px);
+}
+
+.card-pos-4 {
+  transform: translateY(-30px);
+}
+
+.card-thumb {
+  position: relative;
+  height: clamp(300px, 38vh, 400px);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+}
+
+.card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.card-pos-1 .card-img {
+  object-position: center 30%;
+}
+
+.card-pos-2 .card-img {
+  object-position: center 50%;
+}
+
+.card-pos-4 .card-img {
+  object-position: center 40%;
+}
+
+/* Restrained Light Technical Panel for MQ-135 Hardware Scope */
+.card-tech-panel {
+  background: var(--color-warm-beige, #E9E0CC);
+  background-image:
+    linear-gradient(to right, rgba(102, 122, 62, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(102, 122, 62, 0.08) 1px, transparent 1px);
+  background-size: 16px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(63, 77, 39, 0.12);
+}
+
+.tech-panel-blueprint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+.tech-panel-badge {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--color-deep-olive, #3F4D27);
+  letter-spacing: 0.1em;
+  background: var(--color-light-sage, #E7EBD9);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(154, 167, 122, 0.4);
+}
+
+.tech-panel-schematic {
+  margin: 4px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tech-panel-metric-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--color-primary, #292D22);
+  letter-spacing: 0.05em;
+}
+
+.tech-panel-status {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--color-muted, #777866);
+  letter-spacing: 0.08em;
+}
+
+/* Scene 03 Technical Blueprint Viewport */
+.frame-tech-blueprint .media-frame-canvas {
+  background: var(--color-cream, #F7F3E8);
+  background-image:
+    linear-gradient(to right, rgba(102, 122, 62, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(102, 122, 62, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.blueprint-technical-surface {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.blueprint-sensor-node {
+  border: 1px dashed var(--color-olive, #667A3E);
+  border-radius: 6px;
+  padding: 8px 16px;
+  background: rgba(251, 249, 242, 0.85);
+}
+
+.blueprint-callout {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--color-deep-olive, #3F4D27);
+  letter-spacing: 0.08em;
+}
+
+.card-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: var(--color-warm-beige);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  border: 1px solid rgba(63, 77, 39, 0.15);
+}
+
+.card-label {
+  font-size: clamp(1.15rem, 1.35vw, 1.35rem);
+  font-weight: 700;
+  margin: 0 0 0.45rem;
+  color: var(--color-dark-text);
+  line-height: 1.25;
+}
+
+.card-summary {
+  font-size: clamp(0.85rem, 0.95vw, 0.95rem);
+  line-height: 1.55;
+  color: var(--color-muted-text);
+  margin: 0;
+}
+
+.gallery-lower-note {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-primary);
+  margin-top: 3.5rem;
+}
+
+/* ----------------------------------------------------------------------------
+   10. Scene 05: Kinetic Typography (Large-Scale Dramatic Choreography)
+   ---------------------------------------------------------------------------- */
+.kinetic-typography-stage {
+  position: relative;
+  width: 100%;
+  max-width: 1680px;
+  height: clamp(480px, 60vh, 660px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.kinetic-frame-line {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(63, 77, 39, 0.25), transparent);
+}
+
+.kinetic-frame-line.top {
+  top: 12%;
+}
+
+.kinetic-frame-line.bottom {
+  bottom: 12%;
+}
+
+.kinetic-tracker-tag {
+  position: absolute;
+  top: 6%;
+  left: 6%;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.kinetic-word-slot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+}
+
+.kinetic-word-inner {
+  font-size: clamp(5.5rem, 12vw, 11rem);
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, #292D22 0%, #3F4D27 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+  will-change: transform, filter, letter-spacing;
+}
+
+#slot-predict .kinetic-word-inner {
+  background: linear-gradient(180deg, #292D22 0%, #C88A2E 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+#slot-envora .kinetic-word-inner {
+  background: linear-gradient(180deg, #292D22 0%, #3F4D27 50%, #667A3E 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.kinetic-sub-line {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  color: var(--color-olive);
+  font-weight: 600;
+  margin-top: 1.5rem;
+  text-transform: uppercase;
+}
+
+/* ----------------------------------------------------------------------------
+   11. Scene 06: Minimal Animated Icon Sequence (Substantially Larger & Distinct)
+   ---------------------------------------------------------------------------- */
+.emblem-showcase-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  max-width: 760px;
+}
+
+.emblem-hero-svg {
+  width: clamp(240px, 24vw, 320px);
+  height: clamp(240px, 24vw, 320px);
+  filter: drop-shadow(0 8px 24px rgba(41, 45, 34, 0.08));
+  overflow: visible;
+  will-change: transform;
+}
+
+.emblem-ring-outer {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.emblem-ring-inner {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.emblem-symbol-group {
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 280ms ease, transform 280ms ease;
+  pointer-events: none;
+}
+
+.emblem-symbol-group.is-active {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.emblem-meta-block {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.emblem-category-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.emblem-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin: 0;
+  color: var(--color-dark-text);
+}
+
+.emblem-subtext {
+  font-size: 0.85rem;
+  color: var(--color-muted-text);
+  margin: 0;
+}
+
+/* ----------------------------------------------------------------------------
+   12. Scene 07: Wide Feature Presentation
+   ---------------------------------------------------------------------------- */
+.wide-feature-card {
+  width: 100%;
+  max-width: min(1680px, 92vw);
+  background: var(--color-warm-beige);
+  border: 1px solid rgba(63, 77, 39, 0.18);
+  border-radius: 24px;
+  padding: clamp(2rem, 3vw, 3.5rem);
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(1.5rem, 2.5vw, 3rem);
+  box-shadow: 0 16px 40px rgba(41, 45, 34, 0.08);
+  box-sizing: border-box;
+}
+
+.wf-main-title {
+  font-size: clamp(2rem, 3.2vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0 0 2rem;
+  color: var(--color-dark-text);
+}
+
+.wf-micro-blocks-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.wf-block {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: var(--color-canvas-light);
+  border-radius: 8px;
+  border: 1px solid rgba(63, 77, 39, 0.12);
+  box-shadow: 0 4px 12px rgba(41, 45, 34, 0.04);
+}
+
+.wf-block-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.wf-block-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-dark-text);
+}
+
+.wf-left-footnote {
+  font-size: 0.85rem;
+  color: var(--color-muted-text);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.frame-wide-display {
+  height: 100%;
+  min-height: clamp(340px, 55vh, 620px);
+}
+
+.wf-display-overlay {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  right: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.4rem;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.wf-metric-pill {
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: rgba(251, 249, 242, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(63, 77, 39, 0.16);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--color-dark-text);
+  box-shadow: 0 2px 6px rgba(41, 45, 34, 0.06);
+  white-space: nowrap;
+}
+
+.wf-metric-pill.accent {
+  background: rgba(200, 138, 46, 0.16);
+  border-color: var(--color-amber-alert);
+  color: #7A4E08;
+}
+
+/* ----------------------------------------------------------------------------
+   13. Scene 08: Multi-Screen Perspective Collage (Nine-Screen Immersive Tapestry)
+   ---------------------------------------------------------------------------- */
+.collage-3d-stage {
+  position: relative;
+  width: clamp(1800px, 130vw, 2600px);
+  height: clamp(1000px, 120vh, 1500px);
+  margin: 0 auto;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.collage-panel {
+  position: absolute;
+  background: var(--color-canvas-light);
+  border: 1px solid rgba(63, 77, 39, 0.18);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 18px 45px rgba(41, 45, 34, 0.1);
+  box-sizing: border-box;
+  will-change: transform;
+}
+
+.collage-panel[data-depth="fore"] {
+  box-shadow: 0 32px 85px rgba(41, 45, 34, 0.22);
+  border: 1.5px solid rgba(63, 77, 39, 0.28);
+  z-index: 10;
+}
+
+.collage-panel[data-depth="mid"],
+.collage-panel[data-depth="specs"] {
+  box-shadow: 0 18px 45px rgba(41, 45, 34, 0.12);
+  border: 1px solid rgba(63, 77, 39, 0.18);
+  z-index: 5;
+}
+
+.collage-panel[data-depth="back"],
+.collage-panel[data-depth="lead"] {
+  box-shadow: 0 10px 28px rgba(41, 45, 34, 0.07);
+  border: 1px solid rgba(63, 77, 39, 0.14);
+  z-index: 2;
+}
+
+.cp-header {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(63, 77, 39, 0.14);
+  padding-bottom: 0.6rem;
+}
+
+.cp-title-tag {
+  letter-spacing: 0.14em;
+  font-weight: 700;
+}
+
+.cp-status-pill {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: var(--color-cream);
+  border: 1px solid rgba(63, 77, 39, 0.25);
+}
+
+.cp-status-pill.green {
+  color: var(--color-primary);
+  border-color: var(--color-olive);
+}
+
+.cp-status-pill.amber {
+  color: #8C5B12;
+  border-color: var(--color-amber-alert);
+}
+
+.cp-node-tag {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--color-muted-text);
+  font-weight: 600;
+}
+
+/* Layer 1 (Deep Background): Historical Analysis Preview (Extends beyond left edge) */
+.panel-app-historical {
+  top: 6%;
+  left: -60px;
+  width: 620px;
+  height: 300px;
+  transform: translate3d(0, 0, -180px) rotateY(7deg) rotateZ(-2deg);
+}
+
+.cp-ui-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+
+.cp-ui-pills {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.cp-pill {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--color-cream);
+  border: 1px solid rgba(63, 77, 39, 0.18);
+  color: var(--color-muted-text);
+}
+
+.cp-pill.active {
+  background: var(--color-olive);
+  color: var(--color-soft-ivory);
+  border-color: var(--color-olive);
+}
+
+.cp-ui-legend {
+  display: flex;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+.leg-item.leg-temp {
+  color: #667A3E;
+}
+
+.leg-item.leg-baro {
+  color: #3F4D27;
+}
+
+.leg-item.leg-gas {
+  color: #C88A2E;
+}
+
+.cp-historical-svg {
+  width: 100%;
+  height: 160px;
+}
+
+/* Layer 1 (Deep Background): Field Reports Preview (Extends beyond right edge) */
+.panel-app-reports {
+  top: 6%;
+  right: -60px;
+  width: 540px;
+  height: 290px;
+  transform: translate3d(0, 0, -160px) rotateY(-6deg) rotateZ(2deg);
+}
+
+.report-compliance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  margin-bottom: 0.85rem;
+}
+
+.rc-item {
+  color: var(--color-dark-text);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rc-check {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.report-footer-seal {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  border-top: 1px solid rgba(63, 77, 39, 0.14);
+  padding-top: 0.6rem;
+}
+
+/* Layer 2 (Dominant Foreground): System Dashboard Preview */
+.panel-app-dashboard {
+  top: 30%;
+  left: 10%;
+  width: 700px;
+  height: 350px;
+  transform: translate3d(0, 0, 160px) rotateX(-3deg) rotateY(6deg);
+  z-index: 8;
+}
+
+.dashboard-five-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.df-box {
+  background: var(--color-cream);
+  padding: 0.75rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid rgba(63, 77, 39, 0.14);
+  display: flex;
+  flex-direction: column;
+}
+
+.df-box.highlight {
+  border-color: rgba(200, 138, 46, 0.45);
+  background: var(--color-warm-beige);
+}
+
+.df-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--color-muted-text);
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.df-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-dark-text);
+  margin: 3px 0;
+}
+
+/* Layer 2 (Midground): Hardware Telemetry Node Blueprint Preview */
+.panel-app-node {
+  top: 40%;
+  right: 10%;
+  width: 520px;
+  height: 260px;
+  transform: translate3d(0, 0, 30px) rotateY(-5deg) rotateZ(-1deg);
+  z-index: 5;
+}
+
+.node-blueprint-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.76rem;
+}
+
+.nb-spec-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--color-dark-text);
+}
+
+.nb-chip {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--color-cream);
+  border: 1px solid rgba(63, 77, 39, 0.22);
+  color: var(--color-primary);
+}
+
+.node-bus-diagram {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  border-top: 1px solid rgba(63, 77, 39, 0.14);
+  padding-top: 0.6rem;
+}
+
+/* Layer 3 (Dominant Foreground): Live Monitoring Preview */
+.panel-app-live {
+  bottom: 10%;
+  left: 4%;
+  width: 600px;
+  height: 290px;
+  transform: translate3d(0, 0, 140px) rotateX(-4deg) rotateY(9deg) rotateZ(2deg);
+  z-index: 7;
+}
+
+.live-stream-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.6rem;
+  font-size: 0.75rem;
+  color: var(--color-muted-text);
+}
+
+.live-stream-svg {
+  width: 100%;
+  height: 140px;
+}
+
+/* Layer 3 (Dominant Foreground Peak): MQ-135 Prediction Preview */
+.panel-app-prediction {
+  bottom: 8%;
+  right: 6%;
+  width: 640px;
+  height: 330px;
+  transform: translate3d(0, 0, 220px) rotateX(-5deg) rotateY(-8deg) rotateZ(-3deg);
+  z-index: 9;
+}
+
+.pred-trend-badge {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  background: var(--color-cream);
+  padding: 3px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(63, 77, 39, 0.22);
+}
+
+.pred-formula-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-primary);
+  margin-bottom: 0.6rem;
+}
+
+.pred-chart-svg {
+  width: 100%;
+  height: 160px;
+}
+
+/* Layer 2 (Midground): Alerts System Preview */
+.panel-app-alerts {
+  top: 36%;
+  left: 40%;
+  width: 500px;
+  height: 240px;
+  transform: translate3d(0, 0, 100px) rotateX(2deg) rotateY(-8deg) rotateZ(3deg);
+  z-index: 6;
+}
+
+.alerts-stream-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.as-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 7px;
+  background: var(--color-cream);
+  border: 1px solid rgba(63, 77, 39, 0.12);
+  font-size: 0.74rem;
+}
+
+.as-row.amber {
+  border-left: 3px solid var(--color-amber-alert);
+}
+
+.as-row.green {
+  border-left: 3px solid var(--color-primary);
+}
+
+.as-badge {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 3px;
+}
+
+.as-row.amber .as-badge {
+  background: rgba(200, 138, 46, 0.18);
+  color: #8C5B12;
+}
+
+.as-row.green .as-badge {
+  background: rgba(63, 77, 39, 0.15);
+  color: var(--color-primary);
+}
+
+.as-msg {
+  color: var(--color-dark-text);
+}
+
+/* Supporting Editorial Banner 1 (Deep Background Top) */
+.panel-editorial-lead {
+  top: 2%;
+  left: 28%;
+  width: 560px;
+  padding: 1.1rem 1.4rem;
+  transform: translate3d(0, 0, -220px) rotateX(4deg) rotateY(-2deg);
+  z-index: 2;
+  background: var(--color-light-sage);
+  border: 1px solid rgba(63, 77, 39, 0.22);
+}
+
+.el-tag {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  color: var(--color-primary);
+  font-weight: 700;
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.el-heading {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 0.45rem;
+  color: var(--color-dark-text);
+}
+
+.el-text {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--color-muted-text);
+  margin: 0;
+}
+
+/* Supporting Editorial Banner 2 (Bottom Midground) */
+.panel-editorial-specs {
+  bottom: 4%;
+  left: 32%;
+  width: 560px;
+  padding: 0.75rem 1.2rem;
+  transform: translate3d(0, 0, 70px) rotateX(-3deg) rotateY(2deg);
+  z-index: 8;
+  background: var(--color-light-sage);
+  border: 1px solid rgba(63, 77, 39, 0.22);
+}
+
+.specs-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.spec-chip {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  background: var(--color-cream);
+  border: 1px solid rgba(63, 77, 39, 0.16);
+  border-radius: 4px;
+  color: var(--color-primary);
+}
+
+/* ----------------------------------------------------------------------------
+   14. Scene 09: Seamless Return to Hero
+   ---------------------------------------------------------------------------- */
+.return-alignment-container {
+  width: 100%;
+  max-width: 1560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scene-return-hero .hero-content {
+  width: 100%;
+  max-width: 1560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.scene-return-hero .hero-media-wrapper {
+  width: clamp(340px, 68vw, 1280px);
+  height: clamp(220px, 58vh, 660px);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.frame-return {
+  width: 100%;
+  height: 100%;
+}
+
+/* ----------------------------------------------------------------------------
+   15. Playback HUD Controls Pill (Reveals on Hover / Pause, Hidden during Normal Play)
+   ---------------------------------------------------------------------------- */
+.cinematic-playback-hud {
+  position: fixed;
+  bottom: 2rem;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+
+.cinematic-playback-hud.is-revealed,
+.cinematic-viewport:hover .cinematic-playback-hud {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.playback-controls-pill {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 9999px;
+  background: rgba(247, 243, 232, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(63, 77, 39, 0.2);
+  box-shadow: 0 8px 24px rgba(41, 45, 34, 0.12);
+}
+
+.ctrl-btn {
+  background: none;
+  border: none;
+  color: var(--color-dark-text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 50%;
+  transition: color 150ms ease;
+}
+
+.ctrl-btn:hover {
+  color: var(--color-primary);
+}
+
+.progress-track-wrapper {
+  width: 160px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(63, 77, 39, 0.15);
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+}
+
+.progress-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 0%;
+  background: var(--color-primary);
+  border-radius: 2px;
+}
+
+.timecode-display {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-muted-text);
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+/* ----------------------------------------------------------------------------
+   16. Responsive Breakpoint Adaptations
+   ---------------------------------------------------------------------------- */
+@media (max-width: 1440px) {
+  .hero-media-wrapper,
+  .scene-return-hero .hero-media-wrapper {
+    width: clamp(340px, 70vw, 1020px);
+    height: clamp(220px, 56vh, 540px);
+  }
+
+  .focused-media-container {
+    width: clamp(360px, 86vw, 1340px);
+    height: clamp(240px, 74vh, 740px);
+  }
+
+  .asym-panel {
+    min-height: clamp(460px, 58vh, 600px);
+  }
+
+  .collage-3d-stage {
+    transform: scale(0.88);
+    transform-origin: center center;
+  }
+}
+
+@media (max-width: 1024px) {
+  .editorial-quad-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .editorial-quad-header {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .editorial-quad-intro {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .editorial-quad-device {
+    grid-column: 1;
+    grid-row: 3;
+    height: 320px;
+  }
+
+  .editorial-quad-feature {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  .dual-panels-container {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .gallery-cards-staggered {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .card-pos-1,
+  .card-pos-2,
+  .card-pos-3,
+  .card-pos-4 {
+    transform: none;
+  }
+
+  .wide-feature-card {
+    grid-template-columns: 1fr;
+    padding: 2rem;
+  }
+
+  .collage-3d-stage {
+    transform: rotateX(8deg) rotateY(-5deg) scale(0.70);
+    transform-origin: center center;
+  }
+}
+
+@media (max-width: 768px) {
+  .landing-nav {
+    display: none;
+  }
+
+  .hero-media-wrapper,
+  .scene-return-hero .hero-media-wrapper {
+    width: 92vw;
+    height: 40vh;
+  }
+
+  .media-frame-split {
+    grid-template-columns: 1fr;
+  }
+
+  .media-context-drawer {
+    display: none;
+  }
+
+  .gallery-cards-staggered {
+    grid-template-columns: 1fr;
+  }
+
+  .kinetic-word-inner {
+    font-size: clamp(3.5rem, 14vw, 6.5rem);
+  }
+
+  .collage-3d-stage {
+    transform: scale(0.48);
+    transform-origin: center center;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-headline {
+    font-size: 2rem;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .progress-track-wrapper {
+    width: 90px;
+  }
+
+  .kinetic-word-inner {
+    font-size: clamp(2.8rem, 12vw, 4.5rem);
+  }
+
+  .collage-3d-stage {
+    transform: scale(0.30);
+    transform-origin: center center;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   17. Reduced Motion Mode (Accessible Sequential Flow)
+   ---------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+
+  html.landing-root,
+  body.landing-body {
+    overflow-y: auto !important;
+    height: auto !important;
+  }
+
+  .landing-header {
+    position: sticky !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .cinematic-viewport {
+    height: auto !important;
+    overflow: visible !important;
+    padding: 5rem 1rem 6rem;
+  }
+
+  .cinematic-camera {
+    position: relative !important;
+    perspective: none !important;
+    transform-style: flat !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4rem;
+  }
+
+  .cinematic-scene {
+    position: relative !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    padding: 0 !important;
+  }
+
+  .collage-3d-stage {
+    transform: none !important;
+    width: 100% !important;
+    height: auto !important;
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 1.5rem;
+  }
+
+  .collage-panel {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    width: 100% !important;
+  }
+
+  .cinematic-playback-hud {
+    display: none !important;
+  }
+}
