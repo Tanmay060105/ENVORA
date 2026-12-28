@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="css/landing.css">
 
   <!-- Preload Key Photographic Assets -->
-  <link rel="preload" as="image" href="assets/images/hero-campus-landscape.webp" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/images/hero-campus-greenery.jpg" fetchpriority="high">
   <link rel="preload" as="image" href="assets/images/param-temperature.webp" type="image/webp">
   <link rel="preload" as="image" href="assets/images/param-humidity.webp" type="image/webp">
 </head>
@@ -52,42 +52,90 @@
 
       <!-- ====================================================================
            SCENE 00: OPENING HERO (0.00s - 1.80s)
-           Clean rectangular picture frame, headline, nav, CTAs, telemetry HUD
+           Editorial hero composition with aligned typography & floating telemetry dock
            ==================================================================== -->
       <section id="scene-00" class="cinematic-scene scene-hero is-active"
         aria-label="Opening: Understand the Environment">
         <div class="hero-content">
-          <div class="hero-text-block">
-            <h1 class="hero-headline">
-              Understand the <span class="text-accent-olive">Environment.</span>
-            </h1>
-            <p class="hero-subtitle">
-              Continuous campus environmental observation powered by connected intelligence.
-            </p>
-            <div class="hero-actions">
-              <a href="dashboard.html" class="btn btn-primary">Explore Signals</a>
-              <a href="live-monitoring.html" class="btn btn-ghost">View Telemetry</a>
+          <!-- Editorial Header Lockup: Aligned with the photograph frame -->
+          <div class="hero-header-lockup">
+            <div class="hero-header-left">
+              <div class="hero-eyebrow">
+                <span class="hero-eyebrow-dot"></span>
+                <span>ENVORA / ENVIRONMENTAL OBSERVATION</span>
+              </div>
+              <h1 class="hero-headline">
+                Understand the environment. <span class="text-accent-olive">As it changes.</span>
+              </h1>
+            </div>
+            <div class="hero-header-right">
+              <p class="hero-subtitle">
+                A connected environmental observation system designed to make campus microclimates easier to monitor, interpret and understand.
+              </p>
+              <div class="hero-actions">
+                <a href="dashboard.html" class="btn btn-primary">Explore Signals</a>
+                <a href="live-monitoring.html" class="btn btn-ghost">View Telemetry</a>
+              </div>
             </div>
           </div>
 
-          <!-- Clean Rectangular Media Frame (No smartphone casing or hands) -->
+          <!-- Fine Technical Datum Ribbon: Station identification & subtle signal waveform -->
+          <div class="hero-datum-ribbon" aria-hidden="true">
+            <div class="datum-col datum-left">
+              <span class="datum-tag">CAMPUS NODE</span>
+              <span class="datum-sep">/</span>
+              <span class="datum-param">CANOPY MICROCLIMATE</span>
+            </div>
+            <div class="datum-waveform-wrap">
+              <svg class="datum-waveform-svg" viewBox="0 0 200 14" fill="none">
+                <path d="M0 7 C25 2, 45 12, 70 7 C95 2, 115 12, 140 7 C165 2, 185 12, 200 7" stroke="rgba(102, 122, 62, 0.45)" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <path d="M0 7 C35 11, 55 3, 90 7 C125 11, 145 3, 180 7 C190 8, 195 7, 200 7" stroke="rgba(102, 122, 62, 0.75)" stroke-width="1.4"/>
+              </svg>
+            </div>
+            <div class="datum-col datum-right">
+              <span class="datum-status">5-PARAMETER TELEMETRY</span>
+              <span class="datum-sep">/</span>
+              <span class="sample-data-tag">[SAMPLE DATA]</span>
+            </div>
+          </div>
+
+          <!-- Clean Rectangular Media Frame (Heightened presence & technical precision) -->
           <div class="hero-media-wrapper">
             <div class="cinematic-media-frame frame-hero">
+              <!-- Technical Frame Registration Corners -->
+              <div class="frame-corner-tick tick-tl" aria-hidden="true"></div>
+              <div class="frame-corner-tick tick-tr" aria-hidden="true"></div>
+              <div class="frame-corner-tick tick-bl" aria-hidden="true"></div>
+              <div class="frame-corner-tick tick-br" aria-hidden="true"></div>
+
               <div class="media-frame-canvas">
-                <picture>
-                  <source srcset="assets/images/hero-campus-landscape.webp" type="image/webp">
-                  <img src="assets/images/hero-campus-landscape.jpg" alt="Campus collegiate quad and clock tower"
-                    class="media-frame-img" loading="eager">
-                </picture>
+                <img src="assets/images/hero-campus-greenery.jpg" alt="Lush Indian campus greenery (IIT Delhi Nature)"
+                  class="media-frame-img" loading="eager">
+                
+                <!-- Delicate Topographic / Atmospheric Isobar Vector Overlay -->
+                <svg class="media-frame-contours" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M0 70 Q250 40 500 85 T1000 60" fill="none" stroke="rgba(251, 249, 242, 0.32)" stroke-width="1" stroke-dasharray="4 4"/>
+                  <path d="M0 120 Q300 150 600 110 T1000 135" fill="none" stroke="rgba(251, 249, 242, 0.22)" stroke-width="0.8"/>
+                </svg>
+
+                <!-- Upper Left: Translucent Status Badge -->
+                <div class="hud-intake-badge">
+                  <span class="hud-pulse-dot"></span>
+                  <span class="hud-intake-text">CAMPUS OUTDOOR NODE · TELEMETRY STREAM [SAMPLE PREVIEW]</span>
+                </div>
+
+                <div class="hero-photo-badge">ILLUSTRATIVE CAMPUS ENVIRONMENT (IIT DELHI NATURE) • CC BY-SA 4.0 • NOT LNCT BHOPAL</div>
                 <div class="media-frame-vignette"></div>
               </div>
 
-              <!-- Refined Telemetry Interface Overlay -->
+              <!-- Refined Telemetry Interface Overlay & Floating Dock -->
               <div class="media-frame-hud">
                 <div class="hud-top-bar">
-                  <span class="hud-param">ESP32 DevKit V1</span>
-                  <span class="hud-param">LINK WI-FI ACTIVE</span>
-                  <span class="hud-param">INGESTION STREAM</span>
+                  <div class="hud-brand-tag">
+                    <span class="hud-status-dot"></span>
+                    <span class="hud-param">ENVORA / ENVIRONMENTAL OBSERVATION</span>
+                  </div>
+                  <span class="hud-pill-tag">SAMPLE SYSTEM PREVIEW</span>
                   <span class="hud-badge sample-data-tag">[SAMPLE DATA]</span>
                 </div>
                 <div class="hud-crosshairs" aria-hidden="true">
@@ -97,26 +145,42 @@
                   <div class="crosshair-corner bottom-left"></div>
                   <div class="crosshair-corner bottom-right"></div>
                 </div>
-                <div class="hud-bottom-bar">
-                  <div class="hud-metric">
-                    <span class="hud-metric-label">TEMP</span>
-                    <span class="hud-metric-val">21.4°C</span>
+
+                <!-- Refined Floating Telemetry Dock -->
+                <div class="hud-bottom-bar hud-floating-dock" aria-label="Current Telemetry Baseline">
+                  <div class="hud-metric hud-dock-metric">
+                    <span class="hud-metric-label hud-dock-label">TEMPERATURE</span>
+                    <span class="hud-metric-val hud-dock-val">22.4°C</span>
+                    <span class="hud-dock-chip">BME280</span>
                   </div>
-                  <div class="hud-metric">
-                    <span class="hud-metric-label">HUM</span>
-                    <span class="hud-metric-val">48%</span>
+                  <div class="hud-dock-divider" aria-hidden="true"></div>
+                  <div class="hud-metric hud-dock-metric">
+                    <span class="hud-metric-label hud-dock-label">HUMIDITY</span>
+                    <span class="hud-metric-val hud-dock-val">48.2%</span>
+                    <span class="hud-dock-chip">BME280</span>
                   </div>
-                  <div class="hud-metric">
-                    <span class="hud-metric-label">PRES</span>
-                    <span class="hud-metric-val">1013 hPa</span>
+                  <div class="hud-dock-divider" aria-hidden="true"></div>
+                  <div class="hud-metric hud-dock-metric">
+                    <span class="hud-metric-label hud-dock-label">ATM PRESSURE</span>
+                    <span class="hud-metric-val hud-dock-val">1013.2 hPa</span>
+                    <span class="hud-dock-chip">BME280</span>
                   </div>
-                  <div class="hud-metric">
-                    <span class="hud-metric-label">GAS</span>
-                    <span class="hud-metric-val">342 ADC</span>
+                  <div class="hud-dock-divider" aria-hidden="true"></div>
+                  <div class="hud-metric hud-dock-metric">
+                    <span class="hud-metric-label hud-dock-label">MQ-135 SENSOR</span>
+                    <span class="hud-metric-val hud-dock-val">342 ADC</span>
+                    <span class="hud-dock-chip">GPIO34</span>
                   </div>
-                  <div class="hud-metric">
-                    <span class="hud-metric-label">NOISE</span>
-                    <span class="hud-metric-val">52 REL</span>
+                  <div class="hud-dock-divider" aria-hidden="true"></div>
+                  <div class="hud-metric hud-dock-metric">
+                    <span class="hud-metric-label hud-dock-label">ENV NOISE</span>
+                    <span class="hud-metric-val hud-dock-val">46.5 REL</span>
+                    <span class="hud-dock-chip">INMP441</span>
+                  </div>
+                  <div class="hud-dock-divider" aria-hidden="true"></div>
+                  <div class="hud-dock-status">
+                    <span class="hud-dock-status-dot"></span>
+                    <span class="sample-data-tag">[SAMPLE DATA]</span>
                   </div>
                 </div>
               </div>
@@ -132,6 +196,12 @@
       <section id="scene-01" class="cinematic-scene scene-device-focus" aria-label="Device Focus: Telemetry Streams">
         <div class="focused-media-container">
           <div class="cinematic-media-frame frame-focused">
+            <!-- Frame Corner Ticks -->
+            <div class="frame-corner-tick tick-tl" aria-hidden="true"></div>
+            <div class="frame-corner-tick tick-tr" aria-hidden="true"></div>
+            <div class="frame-corner-tick tick-bl" aria-hidden="true"></div>
+            <div class="frame-corner-tick tick-br" aria-hidden="true"></div>
+
             <div class="media-frame-split">
               <!-- Primary Viewport displaying Thermal Sunlight Photography -->
               <div class="media-primary-stream">
@@ -140,66 +210,137 @@
                   <img src="assets/images/param-temperature.jpg" alt="Solar canopy and temperature balance"
                     class="media-stream-img">
                 </picture>
+
+                <!-- Optical Viewfinder Crosshairs -->
+                <div class="stream-crosshairs" aria-hidden="true">
+                  <div class="stream-reticle-tl"></div>
+                  <div class="stream-reticle-tr"></div>
+                  <div class="stream-reticle-bl"></div>
+                  <div class="stream-reticle-br"></div>
+                </div>
+
                 <div class="stream-telemetry-hud">
                   <div class="stream-header">
-                    <span class="stream-tag">ENVORA // THERMAL STREAM</span>
+                    <div class="stream-header-tag">
+                      <span class="hud-pulse-dot"></span>
+                      <span class="stream-tag">ENVORA // THERMAL STREAM · CANOPY NODE 01</span>
+                    </div>
                     <span class="sample-data-tag">[SAMPLE DATA]</span>
                   </div>
                   <div class="stream-telemetry-grid">
-                    <div class="hud-chip"><span class="chip-label">TEMP</span> <span class="chip-val">21.4°C</span>
+                    <div class="hud-chip">
+                      <span class="chip-label">AMBIENT TEMP</span>
+                      <span class="chip-val">22.4°C</span>
+                      <span class="chip-sub">BME280 I2C</span>
                     </div>
-                    <div class="hud-chip"><span class="chip-label">HUM</span> <span class="chip-val">48%</span></div>
-                    <div class="hud-chip"><span class="chip-label">PRES</span> <span class="chip-val">1013.2 hPa</span>
+                    <div class="hud-chip">
+                      <span class="chip-label">RELATIVE HUMIDITY</span>
+                      <span class="chip-val">48.2%</span>
+                      <span class="chip-sub">DIURNAL EQUILIBRIUM</span>
+                    </div>
+                    <div class="hud-chip">
+                      <span class="chip-label">ATM PRESSURE</span>
+                      <span class="chip-val">1013.2 hPa</span>
+                      <span class="chip-sub">BAROMETRIC DATUM</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <!-- Right Contextual Drawer Panel: All Five Parameters -->
+              <!-- Right Contextual Drawer Panel: All Five Parameters as Integrated Console -->
               <aside class="media-context-drawer">
                 <div class="drawer-header">
+                  <div class="drawer-status-line">
+                    <span class="hud-pulse-dot"></span>
+                    <span class="drawer-tag">HARDWARE TELEMETRY STREAM</span>
+                  </div>
                   <span class="drawer-title">Active Environmental Streams</span>
-                  <span class="drawer-sub">ESP32 DevKit V1 Hardware</span>
+                  <span class="drawer-sub">ESP32 DevKit V1 Hardware Node · 2.4GHz Wi-Fi</span>
                 </div>
+
                 <div class="drawer-items">
                   <div class="drawer-item">
-                    <div class="item-icon-circ">T</div>
+                    <div class="item-badge-tech">
+                      <span class="tech-chip">BME280</span>
+                      <span class="tech-pin">GPIO21/22</span>
+                    </div>
                     <div class="item-info">
-                      <span class="item-name">Ambient Temperature</span>
-                      <span class="item-val">21.4°C [SAMPLE DATA]</span>
+                      <div class="item-name-row">
+                        <span class="item-name">Ambient Temperature</span>
+                        <span class="item-status-pill norm">NORMAL</span>
+                      </div>
+                      <span class="item-val">22.4°C [SAMPLE DATA]</span>
+                      <div class="drawer-metric-bar"><div class="metric-bar-fill" style="width: 54%;"></div></div>
                     </div>
                   </div>
+
                   <div class="drawer-item">
-                    <div class="item-icon-circ">H</div>
+                    <div class="item-badge-tech">
+                      <span class="tech-chip">BME280</span>
+                      <span class="tech-pin">GPIO21/22</span>
+                    </div>
                     <div class="item-info">
-                      <span class="item-name">Relative Humidity</span>
-                      <span class="item-val">48% RH [SAMPLE DATA]</span>
+                      <div class="item-name-row">
+                        <span class="item-name">Relative Humidity</span>
+                        <span class="item-status-pill norm">NORMAL</span>
+                      </div>
+                      <span class="item-val">48.2% RH [SAMPLE DATA]</span>
+                      <div class="drawer-metric-bar"><div class="metric-bar-fill" style="width: 48%;"></div></div>
                     </div>
                   </div>
+
                   <div class="drawer-item">
-                    <div class="item-icon-circ">P</div>
+                    <div class="item-badge-tech">
+                      <span class="tech-chip">BME280</span>
+                      <span class="tech-pin">GPIO21/22</span>
+                    </div>
                     <div class="item-info">
-                      <span class="item-name">Atmospheric Pressure</span>
+                      <div class="item-name-row">
+                        <span class="item-name">Atmospheric Pressure</span>
+                        <span class="item-status-pill norm">STABLE</span>
+                      </div>
                       <span class="item-val">1013.2 hPa [SAMPLE DATA]</span>
+                      <div class="drawer-metric-bar"><div class="metric-bar-fill" style="width: 62%;"></div></div>
                     </div>
                   </div>
+
                   <div class="drawer-item">
-                    <div class="item-icon-circ">G</div>
+                    <div class="item-badge-tech">
+                      <span class="tech-chip">MQ-135</span>
+                      <span class="tech-pin">GPIO34</span>
+                    </div>
                     <div class="item-info">
-                      <span class="item-name">MQ-135 Sensor Response</span>
+                      <div class="item-name-row">
+                        <span class="item-name">MQ-135 Sensor Response</span>
+                        <span class="item-status-pill norm">BASELINE</span>
+                      </div>
                       <span class="item-val">342 ADC Raw Reading [SAMPLE DATA]</span>
+                      <div class="drawer-metric-bar"><div class="metric-bar-fill" style="width: 28%;"></div></div>
                     </div>
                   </div>
+
                   <div class="drawer-item">
-                    <div class="item-icon-circ">N</div>
+                    <div class="item-badge-tech">
+                      <span class="tech-chip">INMP441</span>
+                      <span class="tech-pin">GPIO14/15/32</span>
+                    </div>
                     <div class="item-info">
-                      <span class="item-name">Environmental Noise</span>
-                      <span class="item-val">52 Relative Level [SAMPLE DATA]</span>
+                      <div class="item-name-row">
+                        <span class="item-name">Relative Environmental Noise</span>
+                        <span class="item-status-pill norm">QUIET</span>
+                      </div>
+                      <span class="item-val">46.5 Relative Noise Index [SAMPLE DATA]</span>
+                      <div class="drawer-metric-bar"><div class="metric-bar-fill" style="width: 46%;"></div></div>
                     </div>
                   </div>
                 </div>
+
                 <div class="drawer-footer">
-                  <span class="footer-tip">Streaming multi-sensor telemetry from campus hardware node.</span>
+                  <div class="drawer-footer-row">
+                    <span class="footer-tip">Streaming multi-sensor telemetry from campus hardware node.</span>
+                    <span class="sample-data-tag">[SAMPLE DATA]</span>
+                  </div>
+                  <div class="drawer-edge-meta">ZERO SERVER FOOTPRINT · DIRECT CLIENT HYDRATION</div>
                 </div>
               </aside>
             </div>
@@ -218,8 +359,12 @@
       <section id="scene-02" class="cinematic-scene scene-editorial-split"
         aria-label="Editorial: Transforms Ambient Signals">
         <div class="editorial-quad-grid">
-          <!-- Upper-Left: Large Headline -->
+          <!-- Upper-Left: Large Headline with Architectural Eyebrow -->
           <div class="editorial-quad-header">
+            <div class="editorial-eyebrow">
+              <span class="hero-eyebrow-dot"></span>
+              <span>02 // AMBIENT TELEMETRY SYNTHESIS</span>
+            </div>
             <h2 class="editorial-main-headline">
               Transforms ambient signals into <span class="text-accent-olive">campus intelligence.</span>
             </h2>
@@ -231,50 +376,105 @@
               Continuous multi-sensor observation tracks ambient temperature, humidity, atmospheric pressure, MQ-135
               sensor response, and noise levels from the dedicated campus monitoring node.
             </p>
+            <div class="editorial-intro-meta">
+              <span class="intro-meta-chip">EDGE SAMPLING · Wi-Fi TELEMETRY</span>
+              <span class="sample-data-tag">[SAMPLE DATA]</span>
+            </div>
           </div>
 
-          <!-- Lower-Left/Center: Large Landscape Media Frame -->
+          <!-- Lower-Left/Center: Large Landscape Media Frame with Atmospheric Reticle -->
           <div class="editorial-quad-device">
             <div class="cinematic-media-frame frame-compact">
+              <!-- Frame Registration Corners -->
+              <div class="frame-corner-tick tick-tl" aria-hidden="true"></div>
+              <div class="frame-corner-tick tick-tr" aria-hidden="true"></div>
+              <div class="frame-corner-tick tick-bl" aria-hidden="true"></div>
+              <div class="frame-corner-tick tick-br" aria-hidden="true"></div>
+
               <div class="media-frame-canvas">
                 <picture>
                   <source srcset="assets/images/param-pressure.webp" type="image/webp">
                   <img src="assets/images/param-pressure.jpg" alt="Atmospheric sky and barometric clouds"
                     class="media-frame-img">
                 </picture>
+
+                <!-- Delicate Atmospheric Isobar Contour Overlay -->
+                <svg class="media-frame-contours" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M0 140 Q300 90 600 130 T1000 105" fill="none" stroke="rgba(251, 249, 242, 0.35)" stroke-width="1" stroke-dasharray="4 4"/>
+                  <path d="M0 210 Q350 250 700 190 T1000 230" fill="none" stroke="rgba(251, 249, 242, 0.22)" stroke-width="0.8"/>
+                </svg>
+
                 <!-- Contextual suggestions overlay inside frame on right -->
                 <div class="frame-inner-suggestions">
                   <div class="suggestion-chip">
                     <span class="s-dot"></span>
-                    <span class="s-text">Observation Active</span>
+                    <span class="s-text">Observation Active · BME280</span>
                   </div>
                   <div class="suggestion-card">
+                    <span class="s-tag-mini">BAROMETRIC EQUILIBRIUM</span>
                     <span class="s-title">Atmospheric Dynamics</span>
                     <span class="s-desc">Barometric baseline stable [SAMPLE DATA]</span>
+                    <div class="s-spark-mini">
+                      <svg viewBox="0 0 160 22" fill="none">
+                        <path d="M 0 11 Q 40 8, 80 12 T 160 10" stroke="#667A3E" stroke-width="1.8"/>
+                      </svg>
+                    </div>
                   </div>
                 </div>
+
                 <div class="frame-lower-hud">
+                  <div class="hud-lower-tag">
+                    <span class="hud-pulse-dot"></span>
+                    <span class="hud-inline-bus">BME280 I2C (GPIO21/22) · MQ-135 (GPIO34) · INMP441 (GPIO14/15/32)</span>
+                  </div>
                   <span class="sample-data-tag">[SAMPLE DATA]</span>
-                  <span class="hud-inline-data">MQ-135: 342 ADC · NOISE: 52 REL [SAMPLE DATA]</span>
+                  <span class="hud-inline-data">MQ-135: 342 ADC · NOISE: 46.5 REL [SAMPLE DATA]</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Lower-Right: Separate Explanatory Feature Block -->
+          <!-- Lower-Right: Separate Explanatory Feature Block as Precision Hardware Console -->
           <div class="editorial-quad-feature">
             <div class="feature-detail-card">
-              <div class="detail-icon-badge">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <path d="M12 6v6l4 2"></path>
-                </svg>
+              <div class="detail-card-header">
+                <div class="detail-icon-badge">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M12 6v6l4 2"></path>
+                  </svg>
+                </div>
+                <div class="detail-badge-group">
+                  <span class="detail-eyebrow">ACQUISITION ARCHITECTURE</span>
+                  <span class="sample-data-tag">[SAMPLE DATA]</span>
+                </div>
               </div>
+
               <h3 class="detail-card-title">Signal Baseline Observation</h3>
               <p class="detail-card-p">
                 ESP32 edge hardware samples connected environmental sensors, streaming telemetry over Wi-Fi to Blynk and
                 ThingSpeak.
               </p>
+
+              <!-- Technical Bus & Pin Mapping Strip -->
+              <div class="detail-spec-strip">
+                <div class="spec-row">
+                  <span class="sr-label">CORE BUS</span>
+                  <span class="sr-val">I2C (0x76/0x77) + I2S Digital + SAR ADC</span>
+                </div>
+                <div class="spec-row">
+                  <span class="sr-label">INGESTION</span>
+                  <span class="sr-val">Wi-Fi Telemetry Stream · Zero Backend</span>
+                </div>
+                <div class="spec-row">
+                  <span class="sr-label">CHANNELS</span>
+                  <span class="sr-val">5 Monitored Environmental Parameters</span>
+                </div>
+              </div>
+
+              <div class="detail-card-footer">
+                <span class="detail-footer-txt">CAMPUS NODE · MULTI-PARAMETER TELEMETRY [SAMPLE PREVIEW]</span>
+              </div>
             </div>
           </div>
         </div>
@@ -290,13 +490,19 @@
         aria-label="Dual Feature Panels: Environmental Dynamics">
         <div class="dual-panels-container">
 
-          <!-- Left Panel: Heading & Description ABOVE Interface -->
+          <!-- Left Panel: Heading & Description ABOVE Interface (Thermodynamic Canopy) -->
           <article class="asym-panel panel-left">
             <div class="panel-meta-header">
-              <div class="panel-icon-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
-                </svg>
+              <div class="panel-meta-top">
+                <div class="panel-icon-circle">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+                  </svg>
+                </div>
+                <div class="panel-badge-stack">
+                  <span class="panel-eyebrow">THERMODYNAMIC CONTINUUM</span>
+                  <span class="sample-data-tag">[SAMPLE DATA]</span>
+                </div>
               </div>
               <h3 class="panel-title">Atmospheric Conditions</h3>
               <p class="panel-desc">
@@ -307,6 +513,12 @@
 
             <div class="panel-media-viewport">
               <div class="cinematic-media-frame frame-panel">
+                <!-- Registration Ticks -->
+                <div class="frame-corner-tick tick-tl" aria-hidden="true"></div>
+                <div class="frame-corner-tick tick-tr" aria-hidden="true"></div>
+                <div class="frame-corner-tick tick-bl" aria-hidden="true"></div>
+                <div class="frame-corner-tick tick-br" aria-hidden="true"></div>
+
                 <div class="media-frame-canvas">
                   <picture>
                     <source srcset="assets/images/param-humidity.webp" type="image/webp">
@@ -314,64 +526,122 @@
                       class="media-frame-img opacity-40">
                   </picture>
                   <div class="sparkline-strip-wrapper">
-                    <div class="sparkline-metric-row">
-                      <div class="sm-item"><span class="sm-label">TEMP</span> <span class="sm-val">21.4°C</span></div>
-                      <div class="sm-item"><span class="sm-label">HUM</span> <span class="sm-val">48%</span></div>
-                      <div class="sm-item"><span class="sm-label">PRES</span> <span class="sm-val">1013.2 hPa</span>
+                    <div class="sparkline-top-bar">
+                      <div class="sparkline-metric-row">
+                        <div class="sm-item"><span class="sm-label">TEMP</span> <span class="sm-val">22.4°C</span></div>
+                        <div class="sm-item"><span class="sm-label">HUM</span> <span class="sm-val">48.2%</span></div>
+                        <div class="sm-item"><span class="sm-label">PRES</span> <span class="sm-val">1013.2 hPa</span></div>
                       </div>
-                      <span class="sample-data-tag">[SAMPLE DATA]</span>
+                      <div class="sm-right-meta">
+                        <span class="sm-bus-tag">BME280 · I2C (GPIO21/22)</span>
+                        <span class="sample-data-tag">[SAMPLE DATA]</span>
+                      </div>
                     </div>
-                    <svg class="sparkline-svg" viewBox="0 0 400 120" preserveAspectRatio="none">
-                      <path d="M 0 80 Q 100 40, 200 65 T 400 35" fill="none" stroke="#667A3E" stroke-width="2.5"></path>
-                      <path d="M 0 95 Q 120 70, 220 85 T 400 60" fill="none" stroke="#9AA77A" stroke-width="1.5"
-                        stroke-dasharray="4 4"></path>
-                    </svg>
+
+                    <!-- Enhanced Diurnal Equilibrium Spline with Baseline Grid -->
+                    <div class="sparkline-canvas-wrap">
+                      <svg class="sparkline-svg" viewBox="0 0 400 120" preserveAspectRatio="none">
+                        <!-- Horizontal Grid Lines -->
+                        <line x1="0" y1="30" x2="400" y2="30" stroke="rgba(102, 122, 62, 0.12)" stroke-width="0.8" stroke-dasharray="3 3"/>
+                        <line x1="0" y1="65" x2="400" y2="65" stroke="rgba(102, 122, 62, 0.15)" stroke-width="0.8"/>
+                        <line x1="0" y1="100" x2="400" y2="100" stroke="rgba(102, 122, 62, 0.12)" stroke-width="0.8" stroke-dasharray="3 3"/>
+                        
+                        <!-- Primary Temperature Diurnal Curve -->
+                        <path d="M 0 80 Q 100 40, 200 65 T 400 35" fill="none" stroke="#667A3E" stroke-width="2.5"></path>
+                        <!-- Inverse Relative Humidity Diurnal Curve -->
+                        <path d="M 0 95 Q 120 70, 220 85 T 400 60" fill="none" stroke="#9AA77A" stroke-width="1.8" stroke-dasharray="4 4"></path>
+
+                        <!-- Data pips -->
+                        <circle cx="200" cy="65" r="3.5" fill="#3F4D27"/>
+                        <circle cx="400" cy="35" r="3.5" fill="#667A3E"/>
+                      </svg>
+                      <div class="sparkline-time-axis">
+                        <span>00:00</span>
+                        <span>06:00 (DAWN)</span>
+                        <span>12:00 (ZENITH)</span>
+                        <span>18:00 (DUSK)</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </article>
 
-          <!-- Right Panel: Interface ABOVE Heading & Description -->
+          <!-- Right Panel: Interface ABOVE Heading & Description (Semiconductor & Acoustics) -->
           <article class="asym-panel panel-right">
             <div class="panel-media-viewport">
               <div class="cinematic-media-frame frame-panel frame-tech-blueprint">
+                <!-- Registration Ticks -->
+                <div class="frame-corner-tick tick-tl" aria-hidden="true"></div>
+                <div class="frame-corner-tick tick-tr" aria-hidden="true"></div>
+                <div class="frame-corner-tick tick-bl" aria-hidden="true"></div>
+                <div class="frame-corner-tick tick-br" aria-hidden="true"></div>
+
                 <div class="media-frame-canvas">
+                  <!-- Precision Semiconductor Grid & Acoustic Waveform Layer -->
                   <div class="blueprint-technical-surface" aria-label="MQ-135 Technical Sensor Grid">
                     <div class="blueprint-sensor-node">
-                      <span class="blueprint-callout">MQ-135 &bull; SnO2 SENSOR SUBSTRATE</span>
+                      <span class="blueprint-callout">MQ-135 &bull; SnO2 SENSOR SUBSTRATE · GPIO34</span>
                     </div>
                   </div>
+
                   <div class="sparkline-strip-wrapper">
-                    <div class="sparkline-metric-row">
-                      <div class="sm-item"><span class="sm-label">MQ-135</span> <span class="sm-val">342 ADC</span>
+                    <div class="sparkline-top-bar">
+                      <div class="sparkline-metric-row">
+                        <div class="sm-item"><span class="sm-label">MQ-135 SENSOR</span> <span class="sm-val">342 ADC</span></div>
+                        <div class="sm-item"><span class="sm-label">RELATIVE NOISE</span> <span class="sm-val">46.5 REL</span></div>
                       </div>
-                      <div class="sm-item"><span class="sm-label">NOISE</span> <span class="sm-val">52 REL</span></div>
-                      <span class="sample-data-tag">[SAMPLE DATA]</span>
+                      <div class="sm-right-meta">
+                        <span class="sm-bus-tag">SAR ADC1_CH6 · I2S (GPIO14/15/32)</span>
+                        <span class="sample-data-tag">[SAMPLE DATA]</span>
+                      </div>
                     </div>
-                    <svg class="sparkline-svg" viewBox="0 0 400 120" preserveAspectRatio="none">
-                      <path d="M 0 90 C 80 85, 160 30, 260 50 C 330 65, 370 40, 400 45" fill="none" stroke="#C88A2E"
-                        stroke-width="2.5"></path>
-                      <line x1="0" y1="100" x2="400" y2="100" stroke="#777866" stroke-width="1" stroke-dasharray="2 4">
-                      </line>
-                    </svg>
+
+                    <!-- Enhanced SnO2 Gas & Acoustic Waveform Visualization -->
+                    <div class="sparkline-canvas-wrap">
+                      <svg class="sparkline-svg" viewBox="0 0 400 120" preserveAspectRatio="none">
+                        <!-- Horizontal Datum Line -->
+                        <line x1="0" y1="100" x2="400" y2="100" stroke="#777866" stroke-width="1" stroke-dasharray="2 4"></line>
+                        <line x1="0" y1="50" x2="400" y2="50" stroke="rgba(200, 138, 46, 0.15)" stroke-width="0.8"></line>
+
+                        <!-- Gas Sensor Response Waveform -->
+                        <path d="M 0 90 C 80 85, 160 30, 260 50 C 330 65, 370 40, 400 45" fill="none" stroke="#C88A2E"
+                          stroke-width="2.5"></path>
+                        <!-- Acoustic Harmonic Trace -->
+                        <path d="M 0 75 Q 50 60, 100 75 T 200 70 T 300 80 T 400 72" fill="none" stroke="#667A3E" stroke-width="1.5" stroke-dasharray="3 3"></path>
+                        <circle cx="400" cy="45" r="3.5" fill="#C88A2E"/>
+                      </svg>
+                      <div class="sparkline-time-axis">
+                        <span>BASELINE: 340 ADC</span>
+                        <span>NOMINAL RANGE: 280-450 ADC</span>
+                        <span>INMP441: 46.5 REL</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
             <div class="panel-meta-header">
-              <div class="panel-icon-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="7"></circle>
-                  <circle cx="12" cy="12" r="3"></circle>
-                  <line x1="12" y1="2" x2="12" y2="5"></line>
-                  <line x1="12" y1="19" x2="12" y2="22"></line>
-                  <line x1="2" y1="12" x2="5" y2="12"></line>
-                  <line x1="19" y1="12" x2="22" y2="12"></line>
-                </svg>
+              <div class="panel-meta-top">
+                <div class="panel-icon-circle accent-amber">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="7"></circle>
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <line x1="12" y1="2" x2="12" y2="5"></line>
+                    <line x1="12" y1="19" x2="12" y2="22"></line>
+                    <line x1="2" y1="12" x2="5" y2="12"></line>
+                    <line x1="19" y1="12" x2="22" y2="12"></line>
+                  </svg>
+                </div>
+                <div class="panel-badge-stack">
+                  <span class="panel-eyebrow">SEMICONDUCTOR &amp; ACOUSTIC FLUX</span>
+                  <span class="sample-data-tag">[SAMPLE DATA]</span>
+                </div>
               </div>
+
               <h3 class="panel-title">Gas Sensor Response & Environmental Noise</h3>
               <p class="panel-desc">
                 Observing localized MQ-135 semiconductor sensor response alongside ambient acoustic dynamics via the
@@ -384,94 +654,169 @@
       </section>
 
       <!-- ====================================================================
-           SCENE 04: FOUR-CARD FEATURE GALLERY (6.80s - 9.20s)
-           Preserved staggered vertical alignments with distinct photographs
+           SCENE 04: ASYMMETRICAL EDITORIAL SIGNALS GALLERY (6.80s - 9.20s)
+           Asymmetrical editorial composition: dominant photographic anchor,
+           calm horizon, detailed SnO2 engineering blueprint, and walkway acoustics
            ==================================================================== -->
-      <section id="scene-04" class="cinematic-scene scene-gallery" aria-label="Capabilities: Four-Card Feature Gallery">
+      <section id="scene-04" class="cinematic-scene scene-gallery" aria-label="Capabilities: Environmental Signals Gallery">
         <div class="gallery-wrapper">
           <div class="gallery-header-row">
             <div class="gallery-title-col">
+              <div class="gallery-supertitle">
+                <span class="gallery-super-dot"></span>
+                <span>04 / ENVIRONMENTAL OBSERVATION</span>
+              </div>
               <h2 class="gallery-main-heading">
                 Core environmental <span class="text-accent-olive">observation capabilities.</span>
               </h2>
             </div>
             <div class="gallery-desc-col">
               <p class="gallery-intro-text">
-                Integrated sensing architecture streaming real-time environmental telemetry from ESP32 hardware to
-                custom web interfaces.
+                Integrated sensing architecture streaming real-time environmental telemetry from ESP32 hardware to custom web interfaces.
               </p>
             </div>
           </div>
 
-          <!-- Staggered Non-Uniform Feature Cards with Distinct Photography -->
-          <div class="gallery-cards-staggered">
-            <!-- Card 1: Temperature & Humidity (param-temperature.webp) -->
-            <div class="stagger-card card-pos-1">
-              <div class="card-thumb">
+          <!-- Asymmetrical Feature Panels with Dominant Anchor & Technical Blueprint -->
+          <div class="gallery-cards-staggered gallery-asym-grid">
+            <!-- Panel A: Dominant Photographic Anchor - Temperature & Relative Humidity -->
+            <article class="stagger-card asym-signal-panel panel-dominant-anchor card-pos-1">
+              <div class="card-thumb thumb-dominant">
                 <picture>
                   <source srcset="assets/images/param-temperature.webp" type="image/webp">
-                  <img src="assets/images/param-temperature.jpg" alt="Temperature and humidity observation"
-                    class="card-img">
+                  <img src="assets/images/param-temperature.jpg" alt="Temperature and relative humidity observation in campus canopy"
+                    class="card-img img-cover">
                 </picture>
-                <span class="card-tag">TEMP &amp; HUMIDITY</span>
-              </div>
-              <h4 class="card-label">Temperature &amp; Humidity</h4>
-              <p class="card-summary">Continuous ambient temperature and relative humidity tracking via BME280 sensor.
-              </p>
-            </div>
-
-            <!-- Card 2: Atmospheric Pressure (param-pressure.webp) -->
-            <div class="stagger-card card-pos-2">
-              <div class="card-thumb">
-                <picture>
-                  <source srcset="assets/images/param-pressure.webp" type="image/webp">
-                  <img src="assets/images/param-pressure.jpg" alt="Atmospheric pressure observation" class="card-img">
-                </picture>
-                <span class="card-tag">ATMOSPHERIC PRESSURE</span>
-              </div>
-              <h4 class="card-label">Atmospheric Pressure</h4>
-              <p class="card-summary">Atmospheric pressure observation tracking local barometric tendencies.</p>
-            </div>
-
-            <!-- Card 3: MQ-135 Sensor Response (Restrained Light Technical Panel) -->
-            <div class="stagger-card card-pos-3">
-              <div class="card-thumb card-tech-panel">
-                <div class="tech-panel-blueprint">
-                  <div class="tech-panel-badge">MQ-135 SENSOR</div>
-                  <div class="tech-panel-schematic">
-                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#667A3E" stroke-width="1.75">
-                      <rect x="4" y="4" width="16" height="16" rx="3"></rect>
-                      <circle cx="12" cy="12" r="4.5"></circle>
-                      <line x1="12" y1="2" x2="12" y2="4"></line>
-                      <line x1="12" y1="20" x2="12" y2="22"></line>
-                      <line x1="2" y1="12" x2="4" y2="12"></line>
-                      <line x1="20" y1="12" x2="22" y2="12"></line>
-                    </svg>
-                  </div>
-                  <div class="tech-panel-metric-label">SnO2 SEMICONDUCTOR</div>
-                  <div class="tech-panel-status">ANALOG SENSOR RESPONSE</div>
+                <div class="card-tag-row">
+                  <span class="card-tag">TEMP &amp; HUMIDITY</span>
+                  <span class="card-chip-tag">BME280 &bull; I2C</span>
                 </div>
-                <span class="card-tag">MQ-135</span>
+                <div class="card-live-pill">
+                  <span class="live-pill-reading">22.4°C &bull; 48.2% RH</span>
+                  <span class="sample-data-tag">[SAMPLE DATA]</span>
+                </div>
               </div>
-              <h4 class="card-label">MQ-135 Sensor Response</h4>
-              <p class="card-summary">Relative MQ-135 sensor response tracking ambient gas sensitivity shifts.</p>
-            </div>
+              <div class="card-editorial-body">
+                <div class="card-num-eyebrow">SIGNAL 01 &bull; THERMODYNAMIC CANOPY</div>
+                <h4 class="card-label">Temperature &amp; Humidity</h4>
+                <p class="card-summary">Continuous ambient temperature and relative humidity tracking via BME280 sensor.</p>
+              </div>
+            </article>
 
-            <!-- Card 4: Environmental Noise (param-noise.webp) -->
-            <div class="stagger-card card-pos-4">
-              <div class="card-thumb">
+            <!-- Panel B: Supporting Photographic Panel - Atmospheric Pressure (Calm Diffuse Horizon) -->
+            <article class="stagger-card asym-signal-panel panel-supporting-photo card-pos-2">
+              <div class="card-thumb thumb-standard">
+                <img src="assets/images/param-pressure-horizon.jpg" alt="Tranquil daylight atmospheric pressure horizon" class="card-img img-cover">
+                <div class="card-tag-row">
+                  <span class="card-tag">ATMOSPHERIC PRESSURE</span>
+                  <span class="card-chip-tag">BME280 &bull; I2C</span>
+                </div>
+                <div class="card-live-pill">
+                  <span class="live-pill-reading">1013.2 hPa</span>
+                  <span class="sample-data-tag">[SAMPLE DATA]</span>
+                </div>
+              </div>
+              <div class="card-editorial-body">
+                <div class="card-num-eyebrow">SIGNAL 02 &bull; BAROMETRIC HORIZON</div>
+                <h4 class="card-label">Atmospheric Pressure</h4>
+                <p class="card-summary">Atmospheric pressure observation tracking local barometric tendencies.</p>
+              </div>
+            </article>
+
+            <!-- Panel C: Distinct Engineering Blueprint - MQ-135 Sensor Response -->
+            <article class="stagger-card asym-signal-panel panel-technical-blueprint card-pos-3">
+              <div class="card-thumb card-tech-panel thumb-blueprint">
+                <div class="tech-blueprint-header">
+                  <span class="card-tag tech-panel-badge">MQ-135 SENSOR</span>
+                  <span class="blueprint-pin-callout">GPIO34 (ANALOG)</span>
+                </div>
+                
+                <!-- Detailed SVG Engineering Blueprint of MQ-135 & SnO2 Sensing Structure -->
+                <div class="tech-blueprint-canvas">
+                  <svg class="blueprint-svg" viewBox="0 0 280 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="MQ-135 Engineering Schematic">
+                    <!-- Coordinate Grid -->
+                    <defs>
+                      <pattern id="bp-grid" width="14" height="14" patternUnits="userSpaceOnUse">
+                        <path d="M 14 0 L 0 0 0 14" fill="none" stroke="rgba(102, 122, 62, 0.12)" stroke-width="0.75"/>
+                      </pattern>
+                    </defs>
+                    <rect width="280" height="180" fill="url(#bp-grid)" />
+                    
+                    <!-- Ceramic Substrate Cylinder (Al2O3) -->
+                    <rect x="70" y="30" width="140" height="48" rx="6" fill="#F7F3E8" stroke="#3F4D27" stroke-width="1.5"/>
+                    <text x="140" y="44" font-family="'JetBrains Mono', monospace" font-size="7.5" font-weight="600" fill="#3F4D27" text-anchor="middle">CERAMIC SUBSTRATE (Al2O3)</text>
+                    
+                    <!-- SnO2 Semiconductor Film (Sensing Layer) -->
+                    <rect x="78" y="50" width="124" height="20" rx="3" fill="#E7EBD9" stroke="#667A3E" stroke-width="1.25" stroke-dasharray="3 2"/>
+                    <text x="140" y="63" font-family="'JetBrains Mono', monospace" font-size="8" font-weight="700" fill="#292D22" text-anchor="middle">SnO2 SENSING ELEMENT</text>
+                    
+                    <!-- Interdigitated Measurement Electrodes (Gold / Platinum) -->
+                    <path d="M 86 50 L 86 70 M 102 50 L 102 70 M 118 50 L 118 70 M 162 50 L 162 70 M 178 50 L 178 70 M 194 50 L 194 70" stroke="#C88A2E" stroke-width="1.2"/>
+                    <path d="M 86 70 L 134 70 M 146 70 L 194 70" stroke="#C88A2E" stroke-width="1.2"/>
+                    
+                    <!-- Internal Ni-Cr Heating Coil Representation -->
+                    <path d="M 60 96 C 75 96, 75 106, 90 106 C 105 106, 105 96, 120 96 C 135 96, 135 106, 150 106 C 165 106, 165 96, 180 96 C 195 96, 195 106, 210 106 C 220 106, 220 96, 225 96" stroke="#9AA77A" stroke-width="1.5" stroke-linecap="round"/>
+                    <text x="140" y="116" font-family="'JetBrains Mono', monospace" font-size="7" fill="#777866" text-anchor="middle">INTERNAL Ni-Cr HEATER (5V)</text>
+                    
+                    <!-- Pin Interface Callouts -->
+                    <line x1="40" y1="138" x2="240" y2="138" stroke="#E9E0CC" stroke-width="1"/>
+                    
+                    <!-- Pin 1: VCC -->
+                    <rect x="42" y="146" width="40" height="20" rx="3" fill="#FBF9F2" stroke="#E9E0CC" stroke-width="1"/>
+                    <text x="62" y="159" font-family="'JetBrains Mono', monospace" font-size="7" font-weight="600" fill="#777866" text-anchor="middle">VCC (5V)</text>
+                    
+                    <!-- Pin 2: GND -->
+                    <rect x="92" y="146" width="40" height="20" rx="3" fill="#FBF9F2" stroke="#E9E0CC" stroke-width="1"/>
+                    <text x="112" y="159" font-family="'JetBrains Mono', monospace" font-size="7" font-weight="600" fill="#777866" text-anchor="middle">GND</text>
+                    
+                    <!-- Pin 3: AOUT (Highlighted Primary Analog Signal to GPIO34) -->
+                    <rect x="142" y="144" width="54" height="24" rx="4" fill="#E7EBD9" stroke="#667A3E" stroke-width="1.5"/>
+                    <text x="169" y="155" font-family="'JetBrains Mono', monospace" font-size="7.5" font-weight="700" fill="#292D22" text-anchor="middle">AOUT &rarr; ESP32</text>
+                    <text x="169" y="164" font-family="'JetBrains Mono', monospace" font-size="6.5" font-weight="700" fill="#3F4D27" text-anchor="middle">GPIO34 (ADC1_CH6)</text>
+                    
+                    <!-- Pin 4: DOUT -->
+                    <rect x="206" y="146" width="40" height="20" rx="3" fill="#FBF9F2" stroke="#E9E0CC" stroke-width="1"/>
+                    <text x="226" y="159" font-family="'JetBrains Mono', monospace" font-size="7" font-weight="600" fill="#777866" text-anchor="middle">DOUT (LM393)</text>
+                  </svg>
+                </div>
+
+                <div class="card-live-pill blueprint-live-pill">
+                  <span class="live-pill-reading">342 ADC RAW &bull; Rs/R0</span>
+                  <span class="sample-data-tag">[SAMPLE DATA]</span>
+                </div>
+              </div>
+              <div class="card-editorial-body">
+                <div class="card-num-eyebrow">SIGNAL 03 &bull; SEMICONDUCTOR BLUEPRINT</div>
+                <h4 class="card-label">MQ-135 Sensor Response</h4>
+                <p class="card-summary">Relative MQ-135 sensor response tracking ambient gas sensitivity shifts.</p>
+              </div>
+            </article>
+
+            <!-- Panel D: Supporting Photographic Panel - Relative Environmental Noise -->
+            <article class="stagger-card asym-signal-panel panel-supporting-photo card-pos-4">
+              <div class="card-thumb thumb-standard">
                 <picture>
                   <source srcset="assets/images/param-noise.webp" type="image/webp">
-                  <img src="assets/images/param-noise.jpg" alt="Campus courtyard acoustics" class="card-img">
+                  <img src="assets/images/param-noise.jpg" alt="Campus outdoor tree-lined walkway acoustic observation" class="card-img img-cover">
                 </picture>
-                <span class="card-tag">ENVIRONMENTAL NOISE</span>
+                <div class="card-tag-row">
+                  <span class="card-tag">ENVIRONMENTAL NOISE</span>
+                  <span class="card-chip-tag">INMP441 &bull; I2S</span>
+                </div>
+                <div class="card-live-pill">
+                  <span class="live-pill-reading">46.5 REL INDEX</span>
+                  <span class="sample-data-tag">[SAMPLE DATA]</span>
+                </div>
               </div>
-              <h4 class="card-label">Environmental Noise</h4>
-              <p class="card-summary">Relative sound level index identifying activity crests and quiet zones.</p>
-            </div>
+              <div class="card-editorial-body">
+                <div class="card-num-eyebrow">SIGNAL 04 &bull; ACOUSTIC WALKWAY</div>
+                <h4 class="card-label">Environmental Noise</h4>
+                <p class="card-summary">Relative sound level index identifying activity crests and quiet zones.</p>
+              </div>
+            </article>
           </div>
 
-          <!-- Lower-Left Icon & Observation Note -->
+          <!-- Lower-Left Observation Note (Restrained metadata without unsupported station identifiers) -->
           <div class="gallery-lower-note">
             <div class="note-icon">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -480,7 +825,7 @@
                 </polygon>
               </svg>
             </div>
-            <span class="note-text">All observations ingested via ESP32 DevKit V1 hardware node. [SAMPLE DATA]</span>
+            <span class="note-text">ENVORA / ENVIRONMENTAL OBSERVATION &bull; SAMPLE SYSTEM PREVIEW &bull; [SAMPLE DATA]</span>
           </div>
         </div>
       </section>
@@ -501,14 +846,17 @@
             <div class="kinetic-word-inner">OBSERVE</div>
             <div class="kinetic-sub-line">01 // MULTI-SENSOR INGESTION</div>
           </div>
+
           <div class="kinetic-word-slot" id="slot-trace">
             <div class="kinetic-word-inner">TRACE</div>
             <div class="kinetic-sub-line">02 // HISTORICAL DIURNAL BASELINES</div>
           </div>
+
           <div class="kinetic-word-slot" id="slot-predict">
             <div class="kinetic-word-inner">PREDICT</div>
             <div class="kinetic-sub-line">03 // MQ-135 TREND REGRESSION</div>
           </div>
+
           <div class="kinetic-word-slot" id="slot-envora">
             <div class="kinetic-word-inner">ENVORA</div>
             <div class="kinetic-sub-line">04 // CAMPUS ENVIRONMENTAL INTELLIGENCE</div>
@@ -518,7 +866,7 @@
 
       <!-- ====================================================================
            SCENE 06: MINIMAL ANIMATED ICON SEQUENCE (11.20s - 13.60s)
-           Substantially larger, recognizable animated environmental motifs
+           Minimal centered environmental motifs with intentional negative space
            ==================================================================== -->
       <section id="scene-06" class="cinematic-scene scene-minimal-icons"
         aria-label="Minimal Icon Sequence: Environmental Motifs">
@@ -625,45 +973,83 @@
         <div class="wide-feature-card">
           <!-- Left Column: Title and 4 Micro-Feature Blocks -->
           <div class="wide-feature-col-left">
-            <h3 class="wf-main-title">Continuous Campus Environmental Observation</h3>
+            <div class="wf-eyebrow">
+              <span class="hero-eyebrow-dot"></span>
+              <span>07 // CAMPUS OUTDOOR OBSERVATION</span>
+            </div>
+            <h3 class="wf-main-title">Microclimate Observation Across Campus Outdoor Grounds</h3>
             <div class="wf-micro-blocks-grid">
               <div class="wf-block">
-                <span class="wf-block-num">01</span>
+                <div class="wf-block-header">
+                  <span class="wf-block-num">01</span>
+                  <span class="wf-block-chip">SAMPLE BATCH</span>
+                </div>
                 <span class="wf-block-name">Multi-Sensor Ingestion</span>
+                <span class="wf-block-sub">5 Parameters via ESP32 Edge Node</span>
               </div>
               <div class="wf-block">
-                <span class="wf-block-num">02</span>
+                <div class="wf-block-header">
+                  <span class="wf-block-num">02</span>
+                  <span class="wf-block-chip">DIURNAL CURVES</span>
+                </div>
                 <span class="wf-block-name">Historical Environmental Trends</span>
+                <span class="wf-block-sub">24H &amp; 7D Day/Night Equilibria</span>
               </div>
               <div class="wf-block">
-                <span class="wf-block-num">03</span>
+                <div class="wf-block-header">
+                  <span class="wf-block-num">03</span>
+                  <span class="wf-block-chip">OLS REGRESSION</span>
+                </div>
                 <span class="wf-block-name">MQ-135 Trend Projection</span>
+                <span class="wf-block-sub">Linear Model (y = mx + b)</span>
               </div>
               <div class="wf-block">
-                <span class="wf-block-num">04</span>
+                <div class="wf-block-header">
+                  <span class="wf-block-num">04</span>
+                  <span class="wf-block-chip">CALM MONITORING</span>
+                </div>
                 <span class="wf-block-name">Threshold Tracking</span>
+                <span class="wf-block-sub">Purposeful Event Logging</span>
               </div>
             </div>
-            <p class="wf-left-footnote">
-              Coordinated signal acquisition streaming telemetry directly from ESP32 hardware via Wi-Fi.
-            </p>
+            <div class="wf-left-footer">
+              <p class="wf-left-footnote">
+                Coordinated signal acquisition streaming telemetry directly from ESP32 hardware via Wi-Fi.
+              </p>
+              <span class="sample-data-tag">[SAMPLE DATA]</span>
+            </div>
           </div>
 
           <!-- Right Column: Media Display featuring Morning Mist & Humidity -->
           <div class="wide-feature-col-right">
             <div class="cinematic-media-frame frame-wide-display">
+              <!-- Frame Corner Ticks -->
+              <div class="frame-corner-tick tick-tl" aria-hidden="true"></div>
+              <div class="frame-corner-tick tick-tr" aria-hidden="true"></div>
+              <div class="frame-corner-tick tick-bl" aria-hidden="true"></div>
+              <div class="frame-corner-tick tick-br" aria-hidden="true"></div>
+
               <div class="media-frame-canvas">
                 <picture>
                   <source srcset="assets/images/param-humidity.webp" type="image/webp">
                   <img src="assets/images/param-humidity.jpg" alt="Atmospheric moisture and morning mist"
                     class="media-frame-img">
                 </picture>
+
+                <!-- Optical Viewfinder Overlay -->
+                <div class="stream-crosshairs" aria-hidden="true">
+                  <div class="stream-reticle-tl"></div>
+                  <div class="stream-reticle-tr"></div>
+                  <div class="stream-reticle-bl"></div>
+                  <div class="stream-reticle-br"></div>
+                </div>
+
                 <div class="wf-display-overlay">
-                  <div class="wf-metric-pill">TEMP 21.4°C [SAMPLE DATA]</div>
-                  <div class="wf-metric-pill">HUM 48% [SAMPLE DATA]</div>
-                  <div class="wf-metric-pill">PRES 1013 hPa [SAMPLE DATA]</div>
+                  <div class="wf-metric-pill">TEMP 22.4°C [SAMPLE DATA]</div>
+                  <div class="wf-metric-pill">HUM 48.2% [SAMPLE DATA]</div>
+                  <div class="wf-metric-pill">PRES 1013.2 hPa [SAMPLE DATA]</div>
                   <div class="wf-metric-pill accent">MQ-135 342 ADC [SAMPLE DATA]</div>
-                  <div class="wf-metric-pill">NOISE 52 REL [SAMPLE DATA]</div>
+                  <div class="wf-metric-pill">NOISE 46.5 REL [SAMPLE DATA]</div>
                 </div>
               </div>
             </div>
@@ -681,6 +1067,10 @@
 
           <!-- Layer 1 (Background / Deep): Historical Analysis UI Preview -->
           <div class="collage-panel panel-app-historical" data-depth="back">
+            <div class="cp-corner-tick tick-tl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-tr" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-bl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-br" aria-hidden="true"></div>
             <div class="cp-header">
               <span class="cp-title-tag">ENVORA // HISTORICAL ANALYSIS</span>
               <span class="sample-data-tag">[SAMPLE DATA]</span>
@@ -693,15 +1083,17 @@
                   <span class="cp-pill">30D</span>
                 </div>
                 <div class="cp-ui-legend">
-                  <span class="leg-item leg-temp">● Temp</span>
-                  <span class="leg-item leg-baro">● Pressure</span>
-                  <span class="leg-item leg-gas">● MQ-135</span>
+                  <span class="leg-item leg-temp">● Temp (22.4°C)</span>
+                  <span class="leg-item leg-baro">● Pressure (1013.2 hPa)</span>
+                  <span class="leg-item leg-gas">● MQ-135 (342 ADC)</span>
                 </div>
               </div>
               <svg class="cp-historical-svg" viewBox="0 0 460 110" preserveAspectRatio="none">
                 <line x1="30" y1="90" x2="450" y2="90" stroke="rgba(41, 45, 34, 0.15)" stroke-width="1" />
                 <line x1="30" y1="55" x2="450" y2="55" stroke="rgba(41, 45, 34, 0.1)" stroke-width="1"
                   stroke-dasharray="2 4" />
+                <text x="32" y="50" font-size="7" font-family="monospace" fill="rgba(41, 45, 34, 0.45)">1013.2 hPa</text>
+                <text x="32" y="85" font-size="7" font-family="monospace" fill="rgba(41, 45, 34, 0.45)">22.4°C</text>
                 <path d="M 30 80 Q 130 35, 230 65 T 450 40" fill="none" stroke="#667A3E" stroke-width="2.5"></path>
                 <path d="M 30 65 Q 140 85, 250 45 T 450 75" fill="none" stroke="#9AA77A" stroke-width="2"
                   stroke-dasharray="4 4"></path>
@@ -713,17 +1105,21 @@
 
           <!-- Layer 1 (Background / Deep): Field Reports UI Preview -->
           <div class="collage-panel panel-app-reports" data-depth="back">
+            <div class="cp-corner-tick tick-tl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-tr" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-bl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-br" aria-hidden="true"></div>
             <div class="cp-header">
               <span class="cp-title-tag">ENVORA // DIURNAL REPORT</span>
               <span class="sample-data-tag">[SAMPLE DATA]</span>
             </div>
             <div class="cp-body">
               <div class="report-compliance-list">
-                <div class="rc-item"><span class="rc-check">✓</span> Temp: 21.4°C [SAMPLE DATA]</div>
-                <div class="rc-item"><span class="rc-check">✓</span> Humidity: 48% RH [SAMPLE DATA]</div>
+                <div class="rc-item"><span class="rc-check">✓</span> Temp: 22.4°C [SAMPLE DATA]</div>
+                <div class="rc-item"><span class="rc-check">✓</span> Humidity: 48.2% RH [SAMPLE DATA]</div>
                 <div class="rc-item"><span class="rc-check">✓</span> Pressure: 1013.2 hPa [SAMPLE DATA]</div>
                 <div class="rc-item"><span class="rc-check">✓</span> MQ-135: 342 ADC Raw Reading [SAMPLE DATA]</div>
-                <div class="rc-item"><span class="rc-check">✓</span> Noise: 52 Rel Sound Index [SAMPLE DATA]</div>
+                <div class="rc-item"><span class="rc-check">✓</span> Noise: 46.5 Rel Sound Index [SAMPLE DATA]</div>
               </div>
               <div class="report-footer-seal">
                 <span class="seal-badge">CAMPUS OBSERVATION ARCHIVE · [SAMPLE SYSTEM PREVIEW]</span>
@@ -733,6 +1129,10 @@
 
           <!-- Layer 2 (Midground): System Dashboard UI Preview -->
           <div class="collage-panel panel-app-dashboard" data-depth="mid">
+            <div class="cp-corner-tick tick-tl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-tr" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-bl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-br" aria-hidden="true"></div>
             <div class="cp-header">
               <span class="cp-title-tag">ENVORA // SYSTEM DASHBOARD</span>
               <span class="cp-status-pill green">● LIVE TELEMETRY</span>
@@ -741,27 +1141,32 @@
               <div class="dashboard-five-grid">
                 <div class="df-box">
                   <span class="df-label">TEMPERATURE</span>
-                  <span class="df-val">21.4°C</span>
+                  <span class="df-val">22.4°C</span>
+                  <div class="df-mini-bar"><div class="df-bar-fill" style="width: 54%;"></div></div>
                   <span class="sample-data-tag">[SAMPLE DATA]</span>
                 </div>
                 <div class="df-box">
                   <span class="df-label">HUMIDITY</span>
-                  <span class="df-val">48%</span>
+                  <span class="df-val">48.2%</span>
+                  <div class="df-mini-bar"><div class="df-bar-fill" style="width: 48%;"></div></div>
                   <span class="sample-data-tag">[SAMPLE DATA]</span>
                 </div>
                 <div class="df-box">
                   <span class="df-label">PRESSURE</span>
-                  <span class="df-val">1013 hPa</span>
+                  <span class="df-val">1013.2 hPa</span>
+                  <div class="df-mini-bar"><div class="df-bar-fill" style="width: 62%;"></div></div>
                   <span class="sample-data-tag">[SAMPLE DATA]</span>
                 </div>
                 <div class="df-box highlight">
                   <span class="df-label">MQ-135 RESPONSE</span>
                   <span class="df-val">342 ADC</span>
+                  <div class="df-mini-bar"><div class="df-bar-fill amber" style="width: 34%;"></div></div>
                   <span class="sample-data-tag">[SAMPLE DATA]</span>
                 </div>
                 <div class="df-box">
                   <span class="df-label">ENV NOISE</span>
-                  <span class="df-val">52 REL</span>
+                  <span class="df-val">46.5 REL</span>
+                  <div class="df-mini-bar"><div class="df-bar-fill" style="width: 46%;"></div></div>
                   <span class="sample-data-tag">[SAMPLE DATA]</span>
                 </div>
               </div>
@@ -770,6 +1175,10 @@
 
           <!-- Layer 2 (Midground): Live Monitoring UI Preview -->
           <div class="collage-panel panel-app-live" data-depth="mid">
+            <div class="cp-corner-tick tick-tl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-tr" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-bl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-br" aria-hidden="true"></div>
             <div class="cp-header">
               <span class="cp-title-tag">ENVORA // LIVE MONITORING</span>
               <span class="cp-node-tag">ESP32 DevKit V1 [SAMPLE PREVIEW]</span>
@@ -780,25 +1189,33 @@
                 <span class="sample-data-tag">[SAMPLE DATA]</span>
               </div>
               <svg class="live-stream-svg" viewBox="0 0 380 70">
+                <line x1="0" y1="35" x2="380" y2="35" stroke="rgba(41, 45, 34, 0.08)" stroke-width="1" stroke-dasharray="2 4"/>
                 <path d="M 0 35 Q 25 10, 50 35 T 100 35 T 150 15 T 200 45 T 250 25 T 300 50 T 350 35 L 380 35"
                   fill="none" stroke="#667A3E" stroke-width="2"></path>
                 <circle cx="350" cy="35" r="4" fill="#9AA77A"></circle>
+                <circle cx="350" cy="35" r="7" fill="none" stroke="#9AA77A" stroke-width="1" opacity="0.6"></circle>
               </svg>
             </div>
           </div>
 
           <!-- Layer 3 (Foreground): MQ-135 Prediction UI Preview -->
           <div class="collage-panel panel-app-prediction" data-depth="fore">
+            <div class="cp-corner-tick tick-tl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-tr" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-bl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-br" aria-hidden="true"></div>
             <div class="cp-header">
               <span class="cp-title-tag">ENVORA // MQ-135 PREDICTION</span>
               <span class="pred-trend-badge">OLS TREND: STABLE</span>
             </div>
             <div class="cp-body">
               <div class="pred-formula-strip">
-                <span class="pf-text">Model: Linear Regression (y = mx + b)</span>
+                <span class="pf-text">Model: Linear Regression (y = mx + b) · SLOPE m: +0.012 ADC/INTERVAL</span>
                 <span class="sample-data-tag">[SAMPLE DATA]</span>
               </div>
               <svg class="pred-chart-svg" viewBox="0 0 400 90">
+                <line x1="20" y1="75" x2="380" y2="75" stroke="rgba(41, 45, 34, 0.12)" stroke-width="1"/>
+                <line x1="20" y1="20" x2="20" y2="75" stroke="rgba(41, 45, 34, 0.12)" stroke-width="1"/>
                 <rect x="250" y="10" width="130" height="70" fill="rgba(102, 122, 62, 0.12)" rx="3"></rect>
                 <text x="254" y="24" fill="#3F4D27" font-size="8" font-family="monospace">TREND EXTRAPOLATION [SAMPLE
                   DATA]</text>
@@ -821,6 +1238,10 @@
 
           <!-- Layer 3 (Foreground): Alerts System UI Preview -->
           <div class="collage-panel panel-app-alerts" data-depth="fore">
+            <div class="cp-corner-tick tick-tl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-tr" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-bl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-br" aria-hidden="true"></div>
             <div class="cp-header">
               <span class="cp-title-tag">ENVORA // ALERTS LOG</span>
               <span class="cp-status-pill amber">● 1 NOTICE ACTIVE</span>
@@ -837,7 +1258,7 @@
                 </div>
                 <div class="as-row green">
                   <span class="as-badge">NORMAL</span>
-                  <span class="as-msg">Environmental Noise (52 Rel) [SAMPLE DATA]</span>
+                  <span class="as-msg">Environmental Noise (46.5 Rel) [SAMPLE DATA]</span>
                 </div>
               </div>
             </div>
@@ -845,24 +1266,35 @@
 
           <!-- Supporting Editorial Banner 1 -->
           <div class="collage-panel panel-editorial-lead" data-depth="lead">
-            <span class="el-tag">FULL SYSTEM CONTINUUM</span>
+            <div class="cp-corner-tick tick-tl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-tr" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-bl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-br" aria-hidden="true"></div>
+            <div class="el-top-bar">
+              <span class="el-tag">FULL SYSTEM CONTINUUM</span>
+              <span class="el-arch-chip">6 MONITORS · 9 SPATIAL PANELS</span>
+            </div>
             <h4 class="el-heading">Connected Environmental Intelligence</h4>
             <p class="el-text">
-              Real-time hardware acquisition, diurnal trends, explainable trend forecasting, and threshold alerting.
+              Real-time hardware acquisition, diurnal trends, explainable trend forecasting, and threshold alerting across campus grounds.
             </p>
           </div>
 
           <!-- Layer 2 (Midground): Hardware Telemetry Node Blueprint Preview -->
           <div class="collage-panel panel-app-node" data-depth="mid">
+            <div class="cp-corner-tick tick-tl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-tr" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-bl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-br" aria-hidden="true"></div>
             <div class="cp-header">
               <span class="cp-title-tag">ENVORA // SENSOR NODE BLUEPRINT</span>
               <span class="cp-status-pill green">● ESP32 DevKit V1</span>
             </div>
             <div class="cp-body">
               <div class="node-blueprint-compact">
-                <div class="nb-spec-item"><span class="nb-chip">BME280</span> Temp, Humidity, Pressure</div>
-                <div class="nb-spec-item"><span class="nb-chip">MQ-135</span> SnO2 Sensor Response</div>
-                <div class="nb-spec-item"><span class="nb-chip">INMP441</span> I2S Acoustic Level</div>
+                <div class="nb-spec-item"><span class="nb-chip">BME280</span> SDA → GPIO21, SCL → GPIO22 (I2C 0x76/0x77)</div>
+                <div class="nb-spec-item"><span class="nb-chip">MQ-135</span> AOUT → GPIO34 (12-BIT SAR ADC1)</div>
+                <div class="nb-spec-item"><span class="nb-chip">INMP441</span> SCK → GPIO14, WS → GPIO15, SD → GPIO32 (I2S)</div>
               </div>
               <div class="node-bus-diagram">
                 <span class="bus-label">I2C / I2S / ADC BUS · 2.4GHz WI-FI TELEMETRY [SAMPLE PREVIEW]</span>
@@ -872,13 +1304,20 @@
 
           <!-- Supporting Editorial Banner 2 -->
           <div class="collage-panel panel-editorial-specs" data-depth="specs">
+            <div class="cp-corner-tick tick-tl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-tr" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-bl" aria-hidden="true"></div>
+            <div class="cp-corner-tick tick-br" aria-hidden="true"></div>
             <div class="specs-grid">
+              <span class="spec-chip">9 Interface Panels from 6 Pages</span>
               <span class="spec-chip">ESP32 DevKit V1 Hardware Node</span>
-              <span class="spec-chip">Wi-Fi Telemetry Stream</span>
               <span class="spec-chip">5 Locked Parameters</span>
               <span class="spec-chip">Zero Unsupported Claims</span>
             </div>
           </div>
+
+        </div>
+      </section>
 
         </div>
       </section>
@@ -890,37 +1329,85 @@
       <section id="scene-09" class="cinematic-scene scene-hero scene-return-hero"
         aria-label="Return to Hero Loop Alignment">
         <div class="hero-content">
-          <div class="hero-text-block">
-            <h1 class="hero-headline">
-              Understand the <span class="text-accent-olive">Environment.</span>
-            </h1>
-            <p class="hero-subtitle">
-              Continuous campus environmental observation powered by connected intelligence.
-            </p>
-            <div class="hero-actions">
-              <a href="dashboard.html" class="btn btn-primary">Explore Signals</a>
-              <a href="live-monitoring.html" class="btn btn-ghost">View Telemetry</a>
+          <!-- Editorial Header Lockup: Aligned with the photograph frame -->
+          <div class="hero-header-lockup">
+            <div class="hero-header-left">
+              <div class="hero-eyebrow">
+                <span class="hero-eyebrow-dot"></span>
+                <span>ENVORA / ENVIRONMENTAL OBSERVATION</span>
+              </div>
+              <h1 class="hero-headline">
+                Understand the environment. <span class="text-accent-olive">As it changes.</span>
+              </h1>
+            </div>
+            <div class="hero-header-right">
+              <p class="hero-subtitle">
+                A connected environmental observation system designed to make campus microclimates easier to monitor, interpret and understand.
+              </p>
+              <div class="hero-actions">
+                <a href="dashboard.html" class="btn btn-primary">Explore Signals</a>
+                <a href="live-monitoring.html" class="btn btn-ghost">View Telemetry</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fine Technical Datum Ribbon: Station identification & subtle signal waveform -->
+          <div class="hero-datum-ribbon" aria-hidden="true">
+            <div class="datum-col datum-left">
+              <span class="datum-tag">CAMPUS NODE</span>
+              <span class="datum-sep">/</span>
+              <span class="datum-param">CANOPY MICROCLIMATE</span>
+            </div>
+            <div class="datum-waveform-wrap">
+              <svg class="datum-waveform-svg" viewBox="0 0 200 14" fill="none">
+                <path d="M0 7 C25 2, 45 12, 70 7 C95 2, 115 12, 140 7 C165 2, 185 12, 200 7" stroke="rgba(102, 122, 62, 0.45)" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <path d="M0 7 C35 11, 55 3, 90 7 C125 11, 145 3, 180 7 C190 8, 195 7, 200 7" stroke="rgba(102, 122, 62, 0.75)" stroke-width="1.4"/>
+              </svg>
+            </div>
+            <div class="datum-col datum-right">
+              <span class="datum-status">5-PARAMETER TELEMETRY</span>
+              <span class="datum-sep">/</span>
+              <span class="sample-data-tag">[SAMPLE DATA]</span>
             </div>
           </div>
 
           <!-- Clean Rectangular Media Frame Identical to Scene 00 -->
           <div class="hero-media-wrapper">
             <div class="cinematic-media-frame frame-hero frame-return">
+              <!-- Technical Frame Registration Corners -->
+              <div class="frame-corner-tick tick-tl" aria-hidden="true"></div>
+              <div class="frame-corner-tick tick-tr" aria-hidden="true"></div>
+              <div class="frame-corner-tick tick-bl" aria-hidden="true"></div>
+              <div class="frame-corner-tick tick-br" aria-hidden="true"></div>
+
               <div class="media-frame-canvas">
-                <picture>
-                  <source srcset="assets/images/hero-campus-landscape.webp" type="image/webp">
-                  <img src="assets/images/hero-campus-landscape.jpg" alt="Campus collegiate quad and clock tower"
-                    class="media-frame-img">
-                </picture>
+                <img src="assets/images/hero-campus-greenery.jpg" alt="Lush Indian campus greenery (IIT Delhi Nature)"
+                  class="media-frame-img" loading="eager">
+                
+                <!-- Delicate Topographic / Atmospheric Isobar Vector Overlay -->
+                <svg class="media-frame-contours" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M0 70 Q250 40 500 85 T1000 60" fill="none" stroke="rgba(251, 249, 242, 0.32)" stroke-width="1" stroke-dasharray="4 4"/>
+                  <path d="M0 120 Q300 150 600 110 T1000 135" fill="none" stroke="rgba(251, 249, 242, 0.22)" stroke-width="0.8"/>
+                </svg>
+
+                <!-- Upper Left: Translucent Status Badge -->
+                <div class="hud-intake-badge">
+                  <span class="hud-pulse-dot"></span>
+                  <span class="hud-intake-text">CAMPUS OUTDOOR NODE · TELEMETRY STREAM [SAMPLE PREVIEW]</span>
+                </div>
+
+                <div class="hero-photo-badge">ILLUSTRATIVE CAMPUS ENVIRONMENT (IIT DELHI NATURE) • CC BY-SA 4.0 • NOT LNCT BHOPAL</div>
                 <div class="media-frame-vignette"></div>
               </div>
 
-              <!-- Refined Telemetry Interface Overlay -->
+              <!-- Refined Telemetry Interface Overlay & Floating Dock -->
               <div class="media-frame-hud">
                 <div class="hud-top-bar">
-                  <span class="hud-param">ESP32 DevKit V1</span>
-                  <span class="hud-param">LINK WI-FI ACTIVE</span>
-                  <span class="hud-param">INGESTION STREAM</span>
+                  <div class="hud-brand-tag">
+                    <span class="hud-status-dot"></span>
+                    <span class="hud-param">ENVORA / ENVIRONMENTAL OBSERVATION</span>
+                  </div>
+                  <span class="hud-pill-tag">SAMPLE SYSTEM PREVIEW</span>
                   <span class="hud-badge sample-data-tag">[SAMPLE DATA]</span>
                 </div>
                 <div class="hud-crosshairs" aria-hidden="true">
@@ -930,26 +1417,42 @@
                   <div class="crosshair-corner bottom-left"></div>
                   <div class="crosshair-corner bottom-right"></div>
                 </div>
-                <div class="hud-bottom-bar">
-                  <div class="hud-metric">
-                    <span class="hud-metric-label">TEMP</span>
-                    <span class="hud-metric-val">21.4°C</span>
+
+                <!-- Refined Floating Telemetry Dock -->
+                <div class="hud-bottom-bar hud-floating-dock" aria-label="Current Telemetry Baseline">
+                  <div class="hud-metric hud-dock-metric">
+                    <span class="hud-metric-label hud-dock-label">TEMPERATURE</span>
+                    <span class="hud-metric-val hud-dock-val">22.4°C</span>
+                    <span class="hud-dock-chip">BME280</span>
                   </div>
-                  <div class="hud-metric">
-                    <span class="hud-metric-label">HUM</span>
-                    <span class="hud-metric-val">48%</span>
+                  <div class="hud-dock-divider" aria-hidden="true"></div>
+                  <div class="hud-metric hud-dock-metric">
+                    <span class="hud-metric-label hud-dock-label">HUMIDITY</span>
+                    <span class="hud-metric-val hud-dock-val">48.2%</span>
+                    <span class="hud-dock-chip">BME280</span>
                   </div>
-                  <div class="hud-metric">
-                    <span class="hud-metric-label">PRES</span>
-                    <span class="hud-metric-val">1013 hPa</span>
+                  <div class="hud-dock-divider" aria-hidden="true"></div>
+                  <div class="hud-metric hud-dock-metric">
+                    <span class="hud-metric-label hud-dock-label">ATM PRESSURE</span>
+                    <span class="hud-metric-val hud-dock-val">1013.2 hPa</span>
+                    <span class="hud-dock-chip">BME280</span>
                   </div>
-                  <div class="hud-metric">
-                    <span class="hud-metric-label">GAS</span>
-                    <span class="hud-metric-val">342 ADC</span>
+                  <div class="hud-dock-divider" aria-hidden="true"></div>
+                  <div class="hud-metric hud-dock-metric">
+                    <span class="hud-metric-label hud-dock-label">MQ-135 SENSOR</span>
+                    <span class="hud-metric-val hud-dock-val">342 ADC</span>
+                    <span class="hud-dock-chip">GPIO34</span>
                   </div>
-                  <div class="hud-metric">
-                    <span class="hud-metric-label">NOISE</span>
-                    <span class="hud-metric-val">52 REL</span>
+                  <div class="hud-dock-divider" aria-hidden="true"></div>
+                  <div class="hud-metric hud-dock-metric">
+                    <span class="hud-metric-label hud-dock-label">ENV NOISE</span>
+                    <span class="hud-metric-val hud-dock-val">46.5 REL</span>
+                    <span class="hud-dock-chip">INMP441</span>
+                  </div>
+                  <div class="hud-dock-divider" aria-hidden="true"></div>
+                  <div class="hud-dock-status">
+                    <span class="hud-dock-status-dot"></span>
+                    <span class="sample-data-tag">[SAMPLE DATA]</span>
                   </div>
                 </div>
               </div>

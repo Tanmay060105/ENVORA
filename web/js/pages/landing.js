@@ -142,6 +142,7 @@
       }
 
       this.bindEvents();
+      this.renderFrame(0);
 
       if (autoPlay) {
         this.startTime = performance.now();
@@ -149,7 +150,6 @@
         this.rafId = requestAnimationFrame(this.tick);
       } else {
         this.userPaused = true;
-        this.renderFrame(0);
       }
     }
 
@@ -322,18 +322,34 @@
         let opacity = 0;
 
         if (i === 0) {
-          // Scene 00: Visible from start, exits as Scene 01 enters, and fades in during loop boundary
-          if (elapsedMs < sEnd - overlapMs) {
+          // Scene 00: Visible from start (0ms), remains 100% visible until 1800ms.
+          // At 1800ms, Scene 01 begins its entrance as Scene 00 exits over overlapMs.
+          // Fades in during loop boundary (>= 20320 - overlapMs).
+          if (elapsedMs < sEnd) {
             opacity = 1.0;
-          } else if (elapsedMs >= sEnd - overlapMs && elapsedMs < sEnd) {
-            const exitP = (elapsedMs - (sEnd - overlapMs)) / overlapMs;
+          } else if (elapsedMs >= sEnd && elapsedMs < sEnd + overlapMs) {
+            const exitP = (elapsedMs - sEnd) / overlapMs;
             opacity = 1.0 - easeInOut(exitP);
           } else if (elapsedMs >= 20320 - overlapMs) {
             const loopEnterP = (elapsedMs - (20320 - overlapMs)) / overlapMs;
             opacity = easeInOut(loopEnterP);
           }
+        } else if (i === 1) {
+          // Scene 01: Begins ONLY at exactly 1800ms (sStart), entering over overlapMs.
+          const visEnterStart = sStart; // 1800ms strictly
+          const visExitStart = sEnd - overlapMs;
+
+          if (elapsedMs >= visEnterStart && elapsedMs < visEnterStart + overlapMs) {
+            const enterP = (elapsedMs - visEnterStart) / overlapMs;
+            opacity = easeInOut(enterP);
+          } else if (elapsedMs >= visEnterStart + overlapMs && elapsedMs < visExitStart) {
+            opacity = 1.0;
+          } else if (elapsedMs >= visExitStart && elapsedMs < sEnd) {
+            const exitP = (elapsedMs - visExitStart) / overlapMs;
+            opacity = 1.0 - easeInOut(exitP);
+          }
         } else {
-          // Scene i > 0: Overlapping entrance, sustained display, overlapping exit
+          // Scene i >= 2: Standard overlapping entrance and exit
           const visEnterStart = sStart - overlapMs;
           const visExitStart = sEnd - overlapMs;
 
@@ -351,8 +367,9 @@
         if (opacity > 0.005) {
           item.el.classList.add('is-active');
           item.el.style.opacity = opacity.toFixed(3);
+          item.el.style.visibility = 'visible';
           item.el.style.pointerEvents = opacity > 0.5 ? 'auto' : 'none';
-          item.el.style.zIndex = (i + 1).toString();
+          item.el.style.zIndex = (i === 0 ? 10 : i + 1).toString();
 
           // Continuous progress calculation
           let p = (elapsedMs - sStart) / sceneSpan;
@@ -369,7 +386,9 @@
             item.el.classList.remove('is-active');
           }
           item.el.style.opacity = '0';
+          item.el.style.visibility = 'hidden';
           item.el.style.pointerEvents = 'none';
+          item.el.style.zIndex = '0';
         }
       }
     }
@@ -382,8 +401,8 @@
           {
             const frameHero = document.querySelector('.frame-hero');
             if (frameHero) {
-              const floatY = Math.sin(p * Math.PI * 2) * 5;
-              const scale = 1.0 + Math.sin(p * Math.PI) * 0.02;
+              const floatY = Math.sin(p * Math.PI * 2) * 2.5;
+              const scale = 1.0 + Math.sin(p * Math.PI) * 0.01;
               frameHero.style.transform = `translate3d(0, ${floatY.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
             }
             if (cameraEl) {
@@ -470,14 +489,14 @@
           }
           break;
 
-        case 4: // Scene 04: Four-Card Gallery — staggered cascading entrance
+        case 4: // Scene 04: Asymmetrical Signals Gallery — subtle cascading entrance
           {
             const cards = document.querySelectorAll('.stagger-card');
             cards.forEach(function (card, idx) {
               const cardDelay = idx * 0.08;
               const cardP = Math.max(0, Math.min(1, (p - cardDelay) * 1.6));
-              const cardY = (1 - easeOut(cardP)) * 40;
-              const baseOffsets = [-36, -14, 48, -30];
+              const cardY = (1 - easeOut(cardP)) * 30;
+              const baseOffsets = [-8, 12, -4, 8];
               const baseY = baseOffsets[idx] || 0;
               card.style.transform = `translate3d(0, ${(baseY + cardY).toFixed(1)}px, 0)`;
             });
@@ -782,6 +801,10 @@
   function initTimeline() {
     const urlParams = new URLSearchParams(window.location.search);
     const isCapture = urlParams.has('capture') || window.__CAPTURE_MODE === true;
+    const isDebug = urlParams.has('debug') || urlParams.has('dev') || window.__ENVORA_DEBUG === true;
+    if (isDebug) {
+      document.body.classList.add('envora-debug');
+    }
     const timeline = new CinematicTimeline();
     window.__cinematicTimeline = timeline;
     timeline.start(!isCapture);
