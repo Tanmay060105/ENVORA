@@ -1,7 +1,7 @@
 # Project State: Campus Environmental Intelligence System (ENVORA)
 
-**Last Updated:** 2026-11-29  
-**Overall Status:** Final Compliance Verification Complete — Consolidated 10-Scene Contact Sheet, 20.32s Autonomous Loop Video, and Deliverables Verified  
+**Last Updated:** 2026-12-30  
+**Overall Status:** Consolidated Landing Page Visual Polish & Persistent `Check Signals` Navigation Complete — All Desktop/Mobile Visual, Navigation, and Automated Checks Passed  
 **Active Architecture:** ESP32 → Blynk / ThingSpeak → Custom Web App (HTML/CSS/JS)
 
 ---
@@ -25,6 +25,7 @@
 | **Hero Visual Scale & Initialization Pass** | Hero scale expansion to ~90% content width (1720×583px), 67.2px headline, prominent dock, strict 0ms Scene 00 initial state, 1800ms Scene 01 trigger, Scene 00/09 dimensional symmetry | 🟢 Complete | Verified: 140/140 tests passed, 7 viewports tested (1920 to 375), 0 console errors, 5s continuous 30 FPS video encoded |
 | **Complete Art Direction Upgrade** | Holistic AETHER-level visual upgrade across all 10 scenes: corner registration ticks, optical reticles, fine technical datum ribbons, precision telemetry strips, diurnal splines, kinetic HUDs, architectural dial console, and spatial 3D collage | 🟢 Complete | Verified: 140/140 automated tests passed, all 10 scenes captured at 1080p, 4 responsive viewports verified, complete 20.32s loop video encoded |
 | **Final Compliance Review & Deliverables** | Strict compliance pass: removed confidence shading, removed station node 01 & continuous intake claims, corrected regional terminology, restored Scene 06 negative space, delivered contact sheet, fresh-load, spatial showcase, mobile suite & 20.32s video | 🟢 Complete | Verified: 140/140 tests passed, all 7 deliverables verified, all 6 monitoring pages 100% untouched |
+| **Visual Polish & Persistent CTA Pass** | Permanent frosted-olive `Check Signals` CTA outside scene containers (`dashboard.html`, contrast 8.66:1), fixed stray `</div></section>` after Scene 08, fixed 15 undefined CSS vars & brand underline, cleaned Hero/Scene 02/03/04/05/07/08 & mobile responsive layouts | 🟢 Complete | Verified: 140/140 automated tests passed, 25/25 CTA visibility/hit-tests & 10/10 live scene clicks to `dashboard.html` passed, 0 console errors, fresh desktop/mobile captures, before/after sheet & 20.32s WebM recorded |
 | **Phase 5** | Final Validation & Production Readiness | ⚪ Pending | Awaiting user start approval |
 
 ---

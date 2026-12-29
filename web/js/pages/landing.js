@@ -48,15 +48,16 @@
   });
 
   // Scene 05 Kinetic Typography cache
+  const kineticTrackerTag = document.getElementById('kinetic-tracker-tag');
   const slotObserve = document.getElementById('slot-observe');
   const slotTrace = document.getElementById('slot-trace');
   const slotPredict = document.getElementById('slot-predict');
   const slotEnvora = document.getElementById('slot-envora');
   const kineticSlots = [
-    { el: slotObserve, start: 9200, end: 9700 },
-    { el: slotTrace, start: 9700, end: 10200 },
-    { el: slotPredict, start: 10200, end: 10700 },
-    { el: slotEnvora, start: 10700, end: 11200 }
+    { el: slotObserve, start: 9200, end: 9700, label: '01 / MULTI-SENSOR OBSERVATION' },
+    { el: slotTrace, start: 9700, end: 10200, label: '02 / DIURNAL BASELINES' },
+    { el: slotPredict, start: 10200, end: 10700, label: '03 / TREND REGRESSION' },
+    { el: slotEnvora, start: 10700, end: 11200, label: '04 / CAMPUS INTELLIGENCE' }
   ];
 
   // Scene 06 Animated Emblem cache
@@ -203,14 +204,15 @@
         }
       });
 
-      // Header navigation scene jumps
-      const navLinks = document.querySelectorAll('.landing-nav-link[data-scene]');
+      // Header navigation & secondary hero scene jumps
+      const navLinks = document.querySelectorAll('.landing-nav-link[data-scene], [data-scene-jump]');
       navLinks.forEach(function (link) {
         link.addEventListener('click', function (e) {
           e.preventDefault();
-          const targetIndex = parseInt(link.getAttribute('data-scene'), 10);
+          const rawIdx = link.getAttribute('data-scene') || link.getAttribute('data-scene-jump');
+          const targetIndex = parseInt(rawIdx, 10);
           if (SCENES[targetIndex]) {
-            self.seekTo(SCENES[targetIndex].start);
+            self.seekTo(SCENES[targetIndex].start + 10);
           }
         });
       });
@@ -274,13 +276,9 @@
         timecodeDisplay.textContent = formatTime(elapsedMs) + ' / 00:20';
       }
 
-      // Auto-Hide Navigation Header after Scene 00 (Hero)
-      if (headerEl) {
-        if (elapsedMs < 1800 || elapsedMs > 20000) {
-          headerEl.classList.remove('is-hidden');
-        } else {
-          headerEl.classList.add('is-hidden');
-        }
+      // Persistent Navigation Layer remains visible and interactive across all 10 scenes & loop
+      if (headerEl && headerEl.classList.contains('is-hidden')) {
+        headerEl.classList.remove('is-hidden');
       }
 
       // Determine active scene
@@ -492,11 +490,12 @@
         case 4: // Scene 04: Asymmetrical Signals Gallery — subtle cascading entrance
           {
             const cards = document.querySelectorAll('.stagger-card');
+            const isStacked = window.innerWidth <= 1024;
             cards.forEach(function (card, idx) {
               const cardDelay = idx * 0.08;
               const cardP = Math.max(0, Math.min(1, (p - cardDelay) * 1.6));
-              const cardY = (1 - easeOut(cardP)) * 30;
-              const baseOffsets = [-8, 12, -4, 8];
+              const cardY = (1 - easeOut(cardP)) * (isStacked ? 16 : 30);
+              const baseOffsets = isStacked ? [0, 0, 0, 0] : [-8, 12, -4, 8];
               const baseY = baseOffsets[idx] || 0;
               card.style.transform = `translate3d(0, ${(baseY + cardY).toFixed(1)}px, 0)`;
             });
@@ -524,115 +523,119 @@
                 slot.el.style.opacity = '1';
                 slot.el.style.pointerEvents = 'auto';
 
+                if (kineticTrackerTag && kineticTrackerTag.textContent !== slot.label) {
+                  kineticTrackerTag.textContent = slot.label;
+                }
+
                 if (idx === 0) { // OBSERVE: Sweeps horizontally from left, settles sharp, lifts on exit
                   let transX = 0;
                   let transY = 0;
                   let blur = 0;
 
-                  if (wp < 0.25) { // Active entrance movement
-                    const enterP = wp / 0.25;
-                    transX = (1 - easeOut(enterP)) * -100;
-                    blur = (1 - enterP) * 7;
-                  } else if (wp > 0.75) { // Active exit movement
-                    const exitP = (wp - 0.75) / 0.25;
-                    transY = exitP * -45;
-                    blur = exitP * 5.5;
+                  if (wp < 0.18) { // Crisp entrance sweep
+                    const enterP = wp / 0.18;
+                    transX = (1 - easeOut(enterP)) * -80;
+                    blur = (1 - enterP) * 3.5;
+                  } else if (wp > 0.82) { // Crisp exit lift
+                    const exitP = (wp - 0.82) / 0.18;
+                    transY = exitP * -36;
+                    blur = exitP * 3;
                   }
 
                   if (inner) {
-                    if (wp >= 0.25 && wp <= 0.75) {
+                    if (wp >= 0.18 && wp <= 0.82) {
                       inner.style.transform = 'none';
                       inner.style.letterSpacing = '0.03em';
                       inner.style.filter = 'none';
                     } else {
                       inner.style.transform = `translate3d(${transX.toFixed(1)}px, ${transY.toFixed(1)}px, 0)`;
                       inner.style.letterSpacing = '0.03em';
-                      inner.style.filter = blur > 0.4 ? `blur(${blur.toFixed(1)}px)` : 'none';
+                      inner.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : 'none';
                     }
                   }
                   if (sub) {
-                    sub.style.opacity = (Math.min(1, wp * 2.5)).toFixed(2);
+                    sub.style.opacity = (Math.min(1, wp * 3.2)).toFixed(2);
                   }
                 } else if (idx === 1) { // TRACE: Cascades vertically from top, settles sharp, glides right on exit
                   let transX = 0;
                   let transY = 0;
                   let blur = 0;
 
-                  if (wp < 0.25) { // Active entrance movement
-                    const enterP = wp / 0.25;
-                    transY = (1 - easeOut(enterP)) * -80;
-                    blur = (1 - enterP) * 7;
-                  } else if (wp > 0.75) { // Active exit movement
-                    const exitP = (wp - 0.75) / 0.25;
-                    transX = exitP * 80;
-                    blur = exitP * 5.5;
+                  if (wp < 0.18) {
+                    const enterP = wp / 0.18;
+                    transY = (1 - easeOut(enterP)) * -64;
+                    blur = (1 - enterP) * 3.5;
+                  } else if (wp > 0.82) {
+                    const exitP = (wp - 0.82) / 0.18;
+                    transX = exitP * 64;
+                    blur = exitP * 3;
                   }
 
                   if (inner) {
-                    if (wp >= 0.25 && wp <= 0.75) {
+                    if (wp >= 0.18 && wp <= 0.82) {
                       inner.style.transform = 'none';
                       inner.style.letterSpacing = '0.03em';
                       inner.style.filter = 'none';
                     } else {
                       inner.style.transform = `translate3d(${transX.toFixed(1)}px, ${transY.toFixed(1)}px, 0)`;
                       inner.style.letterSpacing = '0.03em';
-                      inner.style.filter = blur > 0.4 ? `blur(${blur.toFixed(1)}px)` : 'none';
+                      inner.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : 'none';
                     }
                   }
                   if (sub) {
-                    sub.style.opacity = (Math.min(1, wp * 2.5)).toFixed(2);
+                    sub.style.opacity = (Math.min(1, wp * 3.2)).toFixed(2);
                   }
-                } else if (idx === 2) { // PREDICT: Zooms in from deep perspective, settles sharp, scales down on exit
+                } else if (idx === 2) { // PREDICT: Zooms in from depth, settles sharp, eases back on exit
                   let scale = 1.0;
                   let blur = 0;
 
-                  if (wp < 0.25) { // Active entrance zoom
-                    const enterP = wp / 0.25;
-                    scale = 0.78 + easeOut(enterP) * 0.22;
-                    blur = (1 - enterP) * 7;
-                  } else if (wp > 0.75) { // Active exit movement
-                    const exitP = (wp - 0.75) / 0.25;
-                    scale = 1.0 - exitP * 0.12;
-                    blur = exitP * 5.5;
+                  if (wp < 0.18) {
+                    const enterP = wp / 0.18;
+                    scale = 0.86 + easeOut(enterP) * 0.14;
+                    blur = (1 - enterP) * 3.2;
+                  } else if (wp > 0.82) {
+                    const exitP = (wp - 0.82) / 0.18;
+                    scale = 1.0 - exitP * 0.08;
+                    blur = exitP * 2.8;
                   }
 
                   if (inner) {
-                    if (wp >= 0.25 && wp <= 0.75) {
+                    if (wp >= 0.18 && wp <= 0.82) {
                       inner.style.transform = 'none';
                       inner.style.letterSpacing = '0.03em';
                       inner.style.filter = 'none';
                     } else {
                       inner.style.transform = `scale(${scale.toFixed(3)})`;
                       inner.style.letterSpacing = '0.03em';
-                      inner.style.filter = blur > 0.4 ? `blur(${blur.toFixed(1)}px)` : 'none';
+                      inner.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : 'none';
                     }
                   }
                   if (sub) {
-                    sub.style.opacity = (Math.min(1, wp * 2.5)).toFixed(2);
+                    sub.style.opacity = (Math.min(1, wp * 3.2)).toFixed(2);
                   }
-                } else if (idx === 3) { // ENVORA: Majestic center expansion, settles completely sharp and readable
+                } else if (idx === 3) { // ENVORA: Majestic center expansion, crisp hold
                   let scale = 1.0;
                   let blur = 0;
 
-                  if (wp < 0.25) { // Active entrance
-                    const enterP = wp / 0.25;
-                    scale = 0.88 + easeOut(enterP) * 0.12;
-                    blur = (1 - enterP) * 6;
+                  if (wp < 0.18) {
+                    const enterP = wp / 0.18;
+                    scale = 0.90 + easeOut(enterP) * 0.10;
+                    blur = (1 - enterP) * 3;
                   }
 
                   if (inner) {
-                    if (wp >= 0.25) {
+                    if (wp >= 0.18) {
                       inner.style.transform = 'none';
                       inner.style.letterSpacing = '0.05em';
                       inner.style.filter = 'none';
                     } else {
                       inner.style.transform = `scale(${scale.toFixed(3)})`;
                       inner.style.letterSpacing = '0.05em';
-                      inner.style.filter = blur > 0.4 ? `blur(${blur.toFixed(1)}px)` : 'none';
+                      inner.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : 'none';
                     }
                   }
                   if (sub) {
-                    sub.style.opacity = (Math.min(1, wp * 2.0)).toFixed(2);
+                    sub.style.opacity = (Math.min(1, wp * 2.6)).toFixed(2);
                   }
                 }
               } else {
@@ -714,43 +717,56 @@
           }
           break;
 
-        case 8: // Scene 08: Multi-Screen Perspective Collage — continuous sweeping 3D crane, progressive pull-back & layer parallax
+        case 8: // Scene 08: Multi-Screen Perspective Collage — balanced 3-plane spatial orbit with full legibility
           {
             const stage3d = document.getElementById('collage-3d-stage');
+            const vw = window.innerWidth;
+            const stageScale = vw >= 1840 ? 1 : Math.max(0.20, Math.min(0.95, (vw - 24) / 1780));
+            const isMobileCollage = vw <= 640;
             if (stage3d) {
-              const stageRotX = (7 - p * 6).toFixed(2);
-              const stageRotY = (-9 + p * 12).toFixed(2);
-              stage3d.style.transform = `rotateX(${stageRotX}deg) rotateY(${stageRotY}deg)`;
+              if (isMobileCollage) {
+                stage3d.style.transform = 'none';
+              } else {
+                const stageRotX = (4.5 - p * 3.5).toFixed(2);
+                const stageRotY = (-6.5 + p * 11).toFixed(2);
+                stage3d.style.transform = `rotateX(${stageRotX}deg) rotateY(${stageRotY}deg) scale(${stageScale.toFixed(3)})`;
+              }
             }
 
-            // Continuous Camera Sweeping Pan, Dolly & Progressive Pull-Back
+            // Controlled 3D camera orbit keeping all 9 panels recognizable & unclipped
             if (cameraEl) {
-              const camRotX = (15 - p * 11).toFixed(2);
-              const camRotY = (-18 + p * 24).toFixed(2);
-              // Progressive camera pull-back from -70px to +140px reveals complete breadth
-              const camTransZ = (-70 + p * 210).toFixed(1);
-              const camTransX = (-58 + p * 92).toFixed(1);
-              const camTransY = (24 - p * 38).toFixed(1);
-              cameraEl.style.transform = `perspective(1200px) rotateX(${camRotX}deg) rotateY(${camRotY}deg) translate3d(${camTransX}px, ${camTransY}px, ${camTransZ}px)`;
+              if (isMobileCollage) {
+                cameraEl.style.transform = 'none';
+              } else {
+                const camRotX = (7 - p * 5).toFixed(2);
+                const camRotY = (-8 + p * 14).toFixed(2);
+                const camTransZ = (-115 + p * 75).toFixed(1);
+                const camTransX = (-18 + p * 36).toFixed(1);
+                const camTransY = (8 - p * 14).toFixed(1);
+                cameraEl.style.transform = `perspective(1400px) rotateX(${camRotX}deg) rotateY(${camRotY}deg) translate3d(${camTransX}px, ${camTransY}px, ${camTransZ}px)`;
+              }
             }
 
-            // Layer-Specific 3D Parallax & Distinct Rotations
-            // Preserves base 3D coordinates (Z-separation, distinct tilts) while driving differential parallax
+            // Layer-Specific 3D Parallax across Back / Mid / Fore planes
             const COLLAGE_PANELS_CONFIG = {
-              'panel-editorial-lead': { baseZ: -220, baseRotX: 4, baseRotY: -2, baseRotZ: 0, driftX: -25, driftY: 15, driftZ: 20 },
-              'panel-app-historical': { baseZ: -180, baseRotX: 3, baseRotY: 7, baseRotZ: -2, driftX: -45, driftY: 22, driftZ: 28 },
-              'panel-app-reports': { baseZ: -160, baseRotX: 3, baseRotY: -6, baseRotZ: 2, driftX: -35, driftY: 25, driftZ: 24 },
-              'panel-app-node': { baseZ: 30, baseRotX: -2, baseRotY: -5, baseRotZ: -1, driftX: -80, driftY: -24, driftZ: 32 },
-              'panel-editorial-specs': { baseZ: 70, baseRotX: -3, baseRotY: 2, baseRotZ: 0, driftX: -85, driftY: -28, driftZ: 28 },
-              'panel-app-alerts': { baseZ: 100, baseRotX: 2, baseRotY: -8, baseRotZ: 3, driftX: -110, driftY: -42, driftZ: 40, rotZRate: -2.5 },
-              'panel-app-live': { baseZ: 140, baseRotX: -4, baseRotY: 9, baseRotZ: 2, driftX: -130, driftY: -50, driftZ: 45, rotZRate: 2.0 },
-              'panel-app-dashboard': { baseZ: 160, baseRotX: -3, baseRotY: 6, baseRotZ: 0, driftX: -150, driftY: -58, driftZ: 50, rotZRate: 1.5 },
-              'panel-app-prediction': { baseZ: 220, baseRotX: -5, baseRotY: -8, baseRotZ: -3, driftX: -180, driftY: -72, driftZ: 60, rotZRate: 4.0 }
+              'panel-editorial-lead': { baseZ: -145, baseRotX: 3, baseRotY: -1, baseRotZ: 0, driftX: -8, driftY: 6, driftZ: 18 },
+              'panel-app-historical': { baseZ: -130, baseRotX: 2, baseRotY: 5, baseRotZ: -1.5, driftX: 12, driftY: 8, driftZ: 20 },
+              'panel-app-reports': { baseZ: -110, baseRotX: 2, baseRotY: -5, baseRotZ: 1.5, driftX: -12, driftY: 10, driftZ: 18 },
+              'panel-app-node': { baseZ: 20, baseRotX: -1.5, baseRotY: -4, baseRotZ: -0.8, driftX: -16, driftY: -8, driftZ: 22 },
+              'panel-editorial-specs': { baseZ: 65, baseRotX: -2, baseRotY: 1, baseRotZ: 0, driftX: 8, driftY: -10, driftZ: 20 },
+              'panel-app-alerts': { baseZ: 35, baseRotX: 1.5, baseRotY: -3, baseRotZ: 0.8, driftX: 6, driftY: -6, driftZ: 26, rotZRate: -1.0 },
+              'panel-app-live': { baseZ: 95, baseRotX: -3, baseRotY: 5, baseRotZ: 1.0, driftX: 16, driftY: -14, driftZ: 28, rotZRate: 0.8 },
+              'panel-app-dashboard': { baseZ: 50, baseRotX: -2, baseRotY: 4, baseRotZ: 0, driftX: 14, driftY: -10, driftZ: 32, rotZRate: 0.6 },
+              'panel-app-prediction': { baseZ: 140, baseRotX: -3, baseRotY: -5, baseRotZ: -1.2, driftX: -20, driftY: -16, driftZ: 36, rotZRate: 1.2 }
             };
 
             for (const [pClass, cfg] of Object.entries(COLLAGE_PANELS_CONFIG)) {
               const panel = document.querySelector('.' + pClass);
               if (!panel) continue;
+              if (isMobileCollage) {
+                panel.style.transform = 'none';
+                continue;
+              }
               const curX = cfg.driftX * p;
               const curY = cfg.driftY * p;
               const curZ = cfg.baseZ + cfg.driftZ * p;
