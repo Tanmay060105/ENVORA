@@ -4,7 +4,7 @@
 **Version:** 1.0  
 **Status:** Locked MVP Architecture  
 **Hardware Controller:** ESP32 DevKit V1  
-**Cloud Layers:** Blynk (Live Monitoring), ThingSpeak (Historical Storage)  
+**Cloud Layer:** ThingSpeak (Historical Storage, REST API & Environmental Status)  
 **Frontend Layer:** Custom HTML / CSS / JavaScript Web Application
 
 ---
@@ -20,44 +20,46 @@
 ┌───────────────────────────────────────────────┐
 │               SENSING MODULES                 │
 │  - BME280   : Temperature, Humidity, Pressure │
-│  - MQ-135   : Gas Response (Analog / Ratio)   │
-│  - INMP441  : Noise / Sound Level (I2S dB)    │
+│  - MQ-135   : Raw Analog Response (0–4095)    │
+│  - INMP441  : Sound RMS (Relative, I2S)       │
 └───────────────────────┬───────────────────────┘
                         │
                         ▼
 ┌───────────────────────────────────────────────┐
 │               ESP32 DEVKIT V1                 │
 │  - Sensor Acquisition & Moving Average        │
+│  - Authoritative Status (NORMAL / WARNING)    │
 │  - I2C 16x2 / 20x4 LCD Output                 │
-│  - Green LED (Normal), Red LED (Alert)        │
+│  - Green LED (Normal), Red LED (Warning)      │
 │  - Active Buzzer (Alarm)                      │
 │  - Wi-Fi Station Mode & Auto-Reconnect        │
-└───────────────┬───────────────────────────────┘
-                │
-                ▼ Wi-Fi (HTTPS/TLS)
-        ┌───────┴───────┐
-        ▼               ▼
-┌───────────────┐ ┌───────────────────────────┐
-│     BLYNK     │ │        THINGSPEAK         │
-│ Live Readings │ │ Time-Series Database      │
-│ Device Heart  │ │ Field 1: Temp             │
-│ Beat Status   │ │ Field 2: Humidity         │
-│               │ │ Field 3: Pressure         │
-│               │ │ Field 4: MQ-135 Response  │
-│               │ │ Field 5: Noise (dB)       │
-└───────┬───────┘ └─────────────┬─────────────┘
-        │                       │
-        └───────────┬───────────┘
-                    │ REST APIs / JSON
-                    ▼
+└───────────────────────┬───────────────────────┘
+                        │
+                        ▼ Wi-Fi (HTTPS/TLS, ≥15s interval)
+┌───────────────────────────────────────────────┐
+│                  THINGSPEAK                   │
+│  - Time-Series Storage & REST API             │
+│  - Private during dev/testing;                │
+│    Public read-only for production website    │
+│  - Field 1: Temperature (°C)                  │
+│  - Field 2: Humidity (%)                      │
+│  - Field 3: Pressure (hPa)                    │
+│  - Field 4: MQ135_Raw_Response (0–4095)       │
+│  - Field 5: Sound_RMS_Relative (rel RMS)      │
+│  - Status : NORMAL / WARNING (ESP32-reported) │
+└───────────────────────┬───────────────────────┘
+                        │ REST API / JSON (&status=true)
+                        ▼
 ┌───────────────────────────────────────────────┐
 │            CUSTOM WEB APPLICATION             │
 │  - Client-side Data Access Layer              │
-│  - Real-time Blynk Poller                     │
-│  - ThingSpeak Historical Time-Series Feeds    │
+│  - Periodic ThingSpeak REST Poller (≥15s)     │
+│  - Connectivity Check via created_at Age      │
+│    (0–120s ONLINE / 121–300s STALE /          │
+│     >300s OFFLINE / invalid UNAVAILABLE)      │
 │  - Linear Regression Engine (y = mx + b)      │
-│  - Threshold Alert & Anti-Bounce Engine       │
-│  - Offline / Demo Fallback Simulation Engine  │
+│  - ESP32 Status Display & Alert Log           │
+│  - Controlled DEMO Fallback Mode              │
 │                                               │
 │  6 Screens (Canopy & Commons Aesthetic):      │
 │   1. Dashboard                                │

@@ -66,15 +66,15 @@
       desc: 'MQ-135 Baseline Air Sensor Response'
     },
     'noise': {
-      name: 'Environmental Noise',
-      label: 'Environmental Noise',
-      unit: 'dB SPL',
-      badgeText: 'ENVIRONMENTAL NOISE (dB SPL)',
-      seriesLabel: 'Observed Environmental Noise (dB SPL)',
-      thresholdLabel: 'Reference Limit: < 65.0 dB SPL',
+      name: 'Sound RMS (Relative)',
+      label: 'Sound RMS (Relative)',
+      unit: 'rel RMS',
+      badgeText: 'SOUND RMS (RELATIVE)',
+      seriesLabel: 'Observed Sound RMS (Relative)',
+      thresholdLabel: 'Threshold: Pending Calibration',
       icon: 'graphic_eq',
-      peakDesc: 'Peak Sound Level',
-      desc: 'INMP441 Acoustic Sound Level'
+      peakDesc: 'Peak Relative Sound RMS',
+      desc: 'INMP441 Relative Sound RMS'
     }
   };
 

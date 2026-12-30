@@ -217,9 +217,9 @@
                 <span id="thresh-noise-status" class="badge badge-normal">NORMAL</span>
               </div>
               <div class="alerts-rail-card-reading">
-                <span class="alerts-rail-scalar" id="thresh-noise-val">48.0 dB</span>
+                <span class="alerts-rail-scalar" id="thresh-noise-val">48.0 rel RMS</span>
               </div>
-              <div class="alerts-rail-limit" id="thresh-noise-limit">Threshold: &lt; 65.0 dB</div>
+              <div class="alerts-rail-limit" id="thresh-noise-limit">Threshold: Pending calibration</div>
             </div>
           </div>
         </section>
@@ -286,11 +286,11 @@
             <div class="alerts-analysis-metrics">
               <div class="alerts-metric-pill">
                 <span class="alerts-metric-sub">Current:</span>
-                <span class="alerts-metric-val" id="analysis-cur-val">74.2 dBA</span>
+                <span class="alerts-metric-val" id="analysis-cur-val">74.2 rel RMS</span>
               </div>
               <div class="alerts-metric-pill">
                 <span class="alerts-metric-sub">Baseline Limit:</span>
-                <span class="alerts-metric-val" id="analysis-base-val">65.0 dBA</span>
+                <span class="alerts-metric-val" id="analysis-base-val">65.0 rel RMS</span>
               </div>
               <div class="alerts-metric-pill">
                 <span class="alerts-metric-sub">Breach Duration:</span>
@@ -333,7 +333,7 @@
                 <line stroke="#E9E0CC" stroke-dasharray="3,3" stroke-width="1" x1="0" x2="1000" y1="175" y2="175"></line>
 
                 <!-- Threshold Baseline Reference -->
-                <text fill="#C88A2E" font-family="JetBrains Mono" font-size="10" font-weight="600" x="12" y="105">THRESHOLD: 65.0 dBA (BASELINE LIMIT)</text>
+                <text fill="#C88A2E" font-family="JetBrains Mono" font-size="10" font-weight="600" x="12" y="105">THRESHOLD: PROVISIONAL (PENDING CALIBRATION)</text>
 
                 <!-- Gradient Area under curve -->
                 <path d="M 50 200 C 150 190, 200 175, 300 172 C 400 170, 480 150, 580 132 C 650 120, 680 115, 720 110 C 760 102, 820 85, 880 84 C 920 83, 960 72, 970 71 L 970 240 L 50 240 Z" fill="url(#breachCurveGrad)"></path>
@@ -366,12 +366,12 @@
               <!-- Event Trigger Annotation Pill -->
               <div class="alerts-callout-trigger">
                 <span class="alerts-trigger-label">EVENT TRIGGER</span>
-                <span class="alerts-trigger-val">14:18 (65.0 dBA)</span>
+                <span class="alerts-trigger-val">14:18 (65.0 rel RMS)</span>
               </div>
 
               <div class="alerts-callout-peak">
                 <span class="alerts-peak-sub">Peak Reading</span>
-                <span class="alerts-peak-val">74.2 dBA</span>
+                <span class="alerts-peak-val">74.2 rel RMS</span>
                 <span class="alerts-peak-time">14:32 Current</span>
               </div>
             </div>

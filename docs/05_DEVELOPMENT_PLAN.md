@@ -12,7 +12,7 @@
 ```text
 Phase 0: Project Setup, Documentation & Architecture Locking
 Phase 1: Hardware & Firmware Foundation (ESP32 Sensor Loop)
-Phase 2: Blynk Live Monitoring Integration
+Phase 2: ThingSpeak Status & Live Polling Integration
 Phase 3: ThingSpeak Historical Time-Series Pipeline
 Phase 4: Frontend Foundation, Component Shell & Public Landing Page (index.html)
 Phase 5: Dashboard & Live Monitoring Implementation

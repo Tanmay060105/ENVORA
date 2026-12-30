@@ -9,7 +9,7 @@ This document details error states, degradation policies, and recovery actions a
 
 | Failure Mode | Trigger / Condition | System Impact | UI Representation | Recovery Action |
 |---|---|---|---|---|
-| **ESP32 Offline** | No data received for $> 5$ minutes | Live telemetry stops | Freshness badge shifts to `OFFLINE` (Muted Amber). Last valid time displayed. | Device auto-retries Wi-Fi loop; UI polls Blynk heartbeat. |
+| **ESP32 Offline** | Latest valid ThingSpeak `created_at` age $> 300$ seconds | Telemetry stops updating | Connectivity badge shifts to `OFFLINE` (Muted Amber); `121–300s` shows `STALE`; missing/invalid timestamp shows `UNAVAILABLE`. Last valid time displayed. | Device auto-retries Wi-Fi loop; UI polls ThingSpeak `created_at` every 15s. |
 | **Wi-Fi Drop at College** | ESP32 loses AP connection | Cloud updates paused | Web app displays `STALE` or offers seamless switch to `DEMO MODE`. | ESP32 executes non-blocking reconnection loop. |
 | **ThingSpeak API Down / Rate-Limited** | HTTP 429 or 5xx from ThingSpeak | Historical charts cannot fetch new points | Chart container displays: *"Cloud storage temporarily unreachable. Showing cached records."* | Exponential backoff (15s, 30s, 60s). Existing cached points preserved. |
 | **Partial Sensor Failure (e.g. BME280 disconnected)** | I2C read error on BME280 | Temp, Humidity, Pressure missing | Affected cards show `UNAVAILABLE` (`--.-`). MQ-135 and Noise cards continue updating! | Firmware isolates bus error without crashing sensor loop. |

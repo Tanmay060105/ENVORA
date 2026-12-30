@@ -15,7 +15,7 @@
 
   var activeParam = 'temperature';
   var activeRange = '5M';
-  var countdownSec = 27;
+  var countdownSec = 15;
   var countdownInterval = null;
   var isPaused = false;
   var rafId = null;
@@ -71,14 +71,14 @@
       defaultPoints: [450, 455, 460, 458, 462, 465, 467, 469]
     },
     noise: {
-      name: 'Environmental Noise',
-      unit: 'dB SPL',
+      name: 'Sound RMS (Relative)',
+      unit: 'rel RMS',
       upper: 70.0,
       target: 45.0,
       lower: 35.0,
       min: 30.0,
       max: 80.0,
-      format: function (v) { return (v !== null && v !== undefined) ? v.toFixed(1) + ' dB SPL' : 'UNAVAILABLE'; },
+      format: function (v) { return (v !== null && v !== undefined) ? v.toFixed(1) + ' rel RMS' : 'UNAVAILABLE'; },
       formatScalar: function (v) { return (v !== null && v !== undefined) ? v.toFixed(1) : 'UNAVAILABLE'; },
       defaultPoints: [46.2, 47.0, 46.8, 47.5, 48.2, 47.8, 48.0, 48.0]
     }
@@ -187,11 +187,11 @@
   function initCountdownTimer(dataLayer) {
     if (countdownInterval) clearInterval(countdownInterval);
     countdownInterval = setInterval(function () {
-      if (isPaused) return;
+      if (isPaused || (typeof document !== 'undefined' && document.hidden)) return;
 
       countdownSec--;
       if (countdownSec <= 0) {
-        countdownSec = 30;
+        countdownSec = 15;
         renderLiveReadouts(dataLayer);
       }
       var countEl = document.getElementById('live-next-cycle-countdown');

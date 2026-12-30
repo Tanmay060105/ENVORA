@@ -95,7 +95,7 @@
       updateCard('summary-avg-temp', (data.temperature !== undefined && data.temperature !== null ? data.temperature.toFixed(1) : '24.8') + ' °C');
       updateCard('summary-avg-humidity', (data.humidity !== undefined && data.humidity !== null ? data.humidity.toFixed(1) : '61.0') + ' %');
       updateCard('summary-avg-pressure', (data.pressure !== undefined && data.pressure !== null ? data.pressure.toFixed(1) : '1013.2') + ' hPa');
-      updateCard('summary-avg-sound', (data.noise !== undefined && data.noise !== null ? data.noise.toFixed(1) : '48.0') + ' dBA');
+      updateCard('summary-avg-sound', (data.noise !== undefined && data.noise !== null ? data.noise.toFixed(1) : '48.0') + ' rel RMS');
       updateCard('summary-avg-gas', (data.gas_response !== undefined && data.gas_response !== null ? Math.round(data.gas_response) : '469') + ' raw');
       updateCard('summary-avg-state', evalRes.overallState);
 

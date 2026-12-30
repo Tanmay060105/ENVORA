@@ -2,7 +2,7 @@
 
 **Version:** 1.0  
 **Project Type:** College Major Project / Academic Prototype  
-**Architecture:** Physical Sensors (BME280, MQ-135, INMP441) → ESP32 DevKit V1 → Wi-Fi → Blynk / ThingSpeak → Custom Web Application (HTML/CSS/JS)
+**Architecture:** Physical Sensors (BME280, MQ-135, INMP441) → ESP32 DevKit V1 → Wi-Fi → ThingSpeak → Custom Web Application (HTML/CSS/JS)
 
 ---
 
@@ -15,7 +15,7 @@ The system focuses strictly on **five physical environmental parameters**:
 2. **Humidity** (%) — *BME280*
 3. **Atmospheric Pressure** (hPa) — *BME280*
 4. **Gas Response** (Relative Index) — *MQ-135*
-5. **Environmental Noise** (dB SPL) — *INMP441*
+5. **Environmental Noise** (Sound RMS, Relative) — *INMP441*
 
 *Explicit Non-Goals:* No particulate matter sensors (PM1.0, PM2.5, PM4, PM10) and no uncalibrated AQI claims are implemented. The architecture avoids heavyweight backend servers (no FastAPI, PostgreSQL, Redis, Celery, or MQTT), operating as a high-performance, client-side web application connected to cloud REST APIs.
 
@@ -51,8 +51,7 @@ ENVORA/
 
 - **Edge Controller:** ESP32 DevKit V1 (30-pin, 2.4 GHz Wi-Fi)
 - **Firmware Environment:** Arduino IDE (C/C++)
-- **Live Monitoring Cloud:** Blynk REST API / Virtual Pins
-- **Historical Storage Cloud:** ThingSpeak REST API / Time-Series Feeds
+- **Cloud Storage & REST API:** ThingSpeak (Field 1–5 + `status`, periodic 15s polling; public read-only in production)
 - **Web Platform:** Pure HTML5, Modern CSS, Vanilla JavaScript
 - **Visual Design System:** *Canopy & Commons* (Beige + Olive Green aesthetic)
 

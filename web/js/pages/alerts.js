@@ -65,8 +65,8 @@
         '< 900 raw', getStatus('gas_response'));
 
       setThresholdCard('thresh-noise',
-        data.noise !== undefined && data.noise !== null ? data.noise.toFixed(1) + ' dB' : 'UNAVAILABLE',
-        '< 65.0 dB', getStatus('noise'));
+        data.noise !== undefined && data.noise !== null ? data.noise.toFixed(1) + ' rel RMS' : 'UNAVAILABLE',
+        'Pending calibration', getStatus('noise'));
     }).catch(function (err) {
       console.error('Threshold grid error:', err);
     });
@@ -178,7 +178,7 @@
 
       var deltaStr = '';
       if (alert.paramKey === 'noise') {
-        deltaStr = '+' + (alert.rawVal - 65.0).toFixed(1) + ' dBA above baseline';
+        deltaStr = alert.rawVal.toFixed(1) + ' rel RMS (pending calibration)';
       } else if (alert.paramKey === 'temperature') {
         deltaStr = '+' + (alert.rawVal - 32.0).toFixed(1) + '°C above baseline';
       } else if (alert.paramKey === 'gas_response') {

@@ -30,12 +30,12 @@ This document provides a step-by-step setup guide for college project teams, dem
 3. Install Required Libraries:
    - `Adafruit BME280 Library` & `Adafruit Unified Sensor`
    - `LiquidCrystal_I2C`
-   - `Blynk` (by Volodymyr Shymanskyy)
    - `ThingSpeak` (by MathWorks)
-4. Open `firmware/firmware.ino`.
-5. Enter Wi-Fi credentials and Cloud tokens in `config.h`.
-6. Select Board: **DOIT ESP32 DEVKIT V1**, Port: COMx.
-7. Click **Upload** and verify serial monitor output at 115200 baud.
+4. Copy `firmware/config.example.h` to `firmware/config.h` (gitignored) and enter Wi-Fi credentials, ThingSpeak Channel ID, and ThingSpeak Write API Key.
+5. Keep the ThingSpeak channel **private** during development/bench testing. Once verified, switch the channel to **public read-only** for static website integration (never put write or private read keys in frontend code).
+6. Open `firmware/firmware.ino`.
+7. Select Board: **DOIT ESP32 DEVKIT V1**, Port: COMx.
+8. Click **Upload** and verify serial monitor output at 115200 baud (fields 1–5 and `status` uploading every `>=15s`).
 
 ---
 

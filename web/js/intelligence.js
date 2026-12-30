@@ -72,11 +72,12 @@
       epsilon: 10.0
     },
     noise: {
-      label: 'Environmental Noise',
-      unit: 'dB SPL',
-      type: 'upper',
-      normalMax: 65.0,
-      warningMax: 80.0,
+      label: 'Sound RMS (Relative)',
+      unit: 'rel RMS',
+      type: 'provisional',
+      calibrated: false,
+      normalMax: null,     // PROVISIONAL — do NOT finalize until hardware calibration
+      warningMax: null,    // PROVISIONAL — do NOT finalize until hardware calibration
       minSpan: 5.0,
       epsilon: 1.5
     }
@@ -99,6 +100,11 @@
 
     var cfg = THRESHOLDS[paramKey];
     if (!cfg) return 'NORMAL';
+
+    // Sound RMS (Relative) warning thresholds are not finalized until INMP441 hardware calibration.
+    if (cfg.type === 'provisional') {
+      return 'NORMAL';
+    }
 
     if (cfg.type === 'upper') {
       if (val > cfg.warningMax) return 'CRITICAL';
@@ -177,22 +183,31 @@
       };
     });
 
-    var overallState = activeCount === 0 ? 'UNKNOWN' : highestState;
+    var clientDiagnosticState = activeCount === 0 ? 'UNKNOWN' : highestState;
+    var reportedStatus = (telemetry.status === 'NORMAL' || telemetry.status === 'WARNING') ? telemetry.status : null;
+    // ESP32 is the authoritative source of overall NORMAL / WARNING status when reported via ThingSpeak.
+    var overallState = reportedStatus !== null ? reportedStatus : clientDiagnosticState;
+    var statusSource = reportedStatus !== null ? (telemetry.statusSource || 'ESP32_THINGSPEAK') : 'CLIENT_DIAGNOSTIC';
+    var statusDivergence = (reportedStatus !== null && clientDiagnosticState !== 'UNKNOWN' && reportedStatus !== clientDiagnosticState);
     var dataAvailability = activeCount === 5 ? 'COMPLETE' : 'DEGRADED';
 
     var summaryText = '';
     if (activeCount === 0) {
       summaryText = 'Zero active sensor streams detected. Telemetry is unavailable.';
+    } else if (overallState === 'WARNING') {
+      summaryText = 'ESP32-reported WARNING status active. Review elevated environmental parameters.';
     } else if (overallState === 'CRITICAL') {
       summaryText = 'Critical threshold breach detected across active sensors. Immediate operator review required.';
-    } else if (overallState === 'WARNING') {
-      summaryText = 'Environmental parameters are slightly elevated beyond baseline advisory boundaries.';
     } else {
-      summaryText = 'All monitored parameters are within nominal campus baseline thresholds with stable conditions.';
+      summaryText = 'All monitored parameters are within nominal campus baseline status (NORMAL).';
     }
 
     return {
       overallState: overallState,
+      statusSource: statusSource,
+      reportedStatus: reportedStatus,
+      clientDiagnosticState: clientDiagnosticState,
+      statusDivergence: statusDivergence,
       dataAvailability: dataAvailability,
       activeCount: activeCount,
       parameterStates: paramStates,

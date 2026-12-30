@@ -78,11 +78,11 @@
       peakDesc: 'Transient localized air response drift during quad pedestrian activity.'
     },
     'noise': {
-      label: 'Environmental Noise',
+      label: 'Sound RMS (Relative)',
       sensor: 'INMP441',
-      unit: 'dB SPL',
-      threshold: 70.0,
-      thresholdLabel: '70.0 dB SPL Quad Threshold',
+      unit: 'rel RMS',
+      threshold: null,
+      thresholdLabel: 'Provisional (Pending Calibration)',
       defaultCurrent: 52.4,
       defaultAvg: 48.6,
       defaultMin: 41.2,
@@ -371,13 +371,13 @@
         peakDesc: 'Transient localized air response drift during quad pedestrian activity.'
       },
       'noise': {
-        yGrid: ['35.0 dB SPL', '45.0 dB SPL', '55.0 dB SPL', '65.0 dB SPL', '70.0 dB SPL (Quad Threshold)'],
+        yGrid: ['35.0 rel RMS', '45.0 rel RMS', '55.0 rel RMS', '65.0 rel RMS', '70.0 rel RMS (Provisional)'],
         threshY: 85,
         peakX: 710, peakY: 65, latestX: 970, latestY: 175,
         curveD: 'M 50,200 C 140,205 220,195 320,215 C 410,210 490,175 580,140 C 640,120 670,75 710,65 C 750,70 820,150 900,165 C 935,170 955,175 970,175',
         areaD: 'M 50,200 C 140,205 220,195 320,215 C 410,210 490,175 580,140 C 640,120 670,75 710,65 C 750,70 820,150 900,165 C 935,170 955,175 970,175 L 970,280 L 50,280 Z',
-        peakVal: '74.2 dB SPL', peakTime: '11:45 EDT',
-        peakDesc: 'Acoustic spike during campus class change and groundskeeping assembly.'
+        peakVal: '74.2 rel RMS', peakTime: '11:45 EDT',
+        peakDesc: 'Relative acoustic peak during campus class change (threshold pending calibration).'
       }
     };
 

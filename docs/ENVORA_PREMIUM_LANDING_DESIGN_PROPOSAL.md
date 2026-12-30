@@ -2,7 +2,7 @@
 
 **Document Identifier:** `docs/ENVORA_PREMIUM_LANDING_DESIGN_PROPOSAL.md`  
 **Status:** `STATUS: PLAN_READY` / `STATUS: DESIGN_PROPOSAL_REFINEMENT_REQUIRED`  
-**Target Architecture:** Static Client (`Sensors (BME280, MQ-135, INMP441) → ESP32 DevKit V1 → Wi-Fi → Blynk / ThingSpeak → Custom Web App HTML/CSS/JS`)  
+**Target Architecture:** Static Client (`Sensors (BME280, MQ-135, INMP441) → ESP32 DevKit V1 → Wi-Fi → ThingSpeak → Custom Web App HTML/CSS/JS`)  
 **Timeline Duration:** Exactly 20.32 seconds (10 choreographed scenes across an unbroken loop)  
 **Design Foundations:** Reference Video Cinematic Choreography + AETHER Spatial Interface Sophistication + ENVORA Light Environmental Design System  
 **Date:** 2026-11-28  
@@ -131,7 +131,7 @@ In strict adherence to ENVORA system architecture (`03_SYSTEM_ARCHITECTURE.md`),
    - ADC verification: The ESP32 integrated SAR ADC is a **12-bit SAR ADC** providing $2^{12} = 4096$ discrete quantization steps (integer range $0 - 4095$). Default attenuation `ADC_ATTEN_DB_11` maps the $0 - 3.3\text{V}$ voltage range to $0 - 4095$ raw readings.
    - Gas response parameter label is strictly **MQ-135 ADC Raw Reading** (uncalibrated relative air resistance index, **NOT PPM, NOT AQI**).
 2. **Telemetry Transports & Polling:** 
-   - Real-world telemetry transports are Wi-Fi to Blynk Cloud and ThingSpeak REST API (~15-second polling interval per ThingSpeak free tier rate limit). 
+   - Real-world telemetry transport is Wi-Fi to ThingSpeak REST API (≥15-second polling interval per ThingSpeak free tier rate limit; public read-only channel in production). 
    - All unverified labels (`ESP32-WROOM-32`, `1.0 HZ`, `NODE-01`) have been expunged.
 3. **Strict Five Parameters & Units:**
    - **Temperature:** `22.4 °C` (BME280 via I2C SDA → GPIO21, SCL → GPIO22; configurable address 0x76 or 0x77)
@@ -195,7 +195,7 @@ EXACT REFERENCE SCENE INTERVALS (20.32 SECONDS TOTAL):
 3. `ParameterIndicator`: Compact parameter cell with SVG icon, sensor name, current value, unit, and qualitative rating (`OPTIMAL`, `STABLE`, `TRANQUIL`).
 4. `SignalTrace`: 2px vector micro-spline with animated leading pulse and translucent gradient area fill.
 5. `EnvironmentalGraph`: Diurnal diurnal telemetry display with hairline coordinate axes and threshold guides.
-6. `TechnicalMetadata`: Monospace microcontroller and transport specifications (`ESP32 DEVKIT V1 • WIFI / BLYNK / THINGSPEAK • ~15S POLLING`).
+6. `TechnicalMetadata`: Monospace microcontroller and transport specifications (`ESP32 DEVKIT V1 • WIFI / THINGSPEAK • ≥15S POLLING`).
 7. `MediaFrame`: Architectural framing with subtle interior ambient vignette and hairline boundary (`1px solid #E9E0CC`).
 8. `FeatureSurface`: Translucent Ivory container (`#FBF9F2`) with structured padding and zero heavy card drop shadows.
 9. `SpatialApplicationPanel`: Overlapping 3D perspective screens mounting authentic live ENVORA interfaces.

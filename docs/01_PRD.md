@@ -5,7 +5,7 @@
 **Type:** Academic Major Project / Prototype  
 **Target Platform:** Web Application (HTML/CSS/JS)  
 **Edge Hardware:** ESP32 DevKit V1  
-**Cloud:** Blynk + ThingSpeak
+**Cloud:** ThingSpeak (Historical Storage, REST API & Environmental Status)
 
 ---
 
@@ -23,7 +23,7 @@ An IoT-based environmental monitoring platform designed to observe, analyze, and
 | **Humidity** | BME280 | % | Relative atmospheric moisture |
 | **Atmospheric Pressure** | BME280 | hPa | Barometric pressure |
 | **Gas Response** | MQ-135 | Raw / Index | Relative sensor response to ambient air / gases |
-| **Environmental Noise** | INMP441 | dB SPL | Acoustic sound pressure level |
+| **Environmental Noise** | INMP441 | rel RMS | Relative Sound RMS index (uncalibrated; pending hardware calibration) |
 
 ---
 
@@ -36,7 +36,7 @@ An IoT-based environmental monitoring platform designed to observe, analyze, and
 ---
 
 ## 4. Core Features
-1. **Live Monitoring:** Real-time values, sensor availability, and device heartbeat via Blynk REST API.
+1. **Live Monitoring:** Periodic ThingSpeak REST API polling (15s minimum interval), sensor availability, `status` display (`NORMAL`/`WARNING` from ESP32), and timestamp-based connectivity (`ONLINE`/`STALE`/`OFFLINE`/`UNAVAILABLE`).
 2. **Historical Analysis:** Parameter switcher, time frames (24H, 7D, 30D, Custom), trend visualization, and aggregates (Avg, Min, Max, Current).
 3. **MQ-135 Prediction:** Linear regression ($y = mx + b$) on historical MQ-135 sensor response, next-interval forecast, and RISING / FALLING / STABLE classification.
 4. **Environmental Alerts:** Threshold monitoring with Normal, Warning, and Critical classifications. Active and resolved event logs.

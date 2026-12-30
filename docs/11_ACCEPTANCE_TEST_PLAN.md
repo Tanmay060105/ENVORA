@@ -12,7 +12,7 @@ This document establishes the test scenarios, preconditions, execution steps, an
 - **Then:**
   - Temperature (°C), Humidity (%), and Pressure (hPa) are read via I2C.
   - MQ-135 returns an analog reading between 0 and 4095.
-  - INMP441 returns computed dB SPL over I2S audio samples.
+  - INMP441 returns computed Sound RMS (Relative) over I2S audio samples.
   - Values update on the physical I2C LCD.
   - Green LED illuminates when all readings are within Normal thresholds.
 
@@ -23,7 +23,7 @@ This document establishes the test scenarios, preconditions, execution steps, an
   - Sticky header displays brand mark, navigation anchors, and "Launch Console" CTA.
   - Hero introduces ENVORA's mission with calm *Canopy & Commons* styling.
   - 5 parameter cards display BME280, MQ-135, and INMP441 capabilities (zero PM/AQI references).
-  - Architecture section visually illustrates ESP32 → Blynk / ThingSpeak → Custom Web App.
+  - Architecture section visually illustrates ESP32 → ThingSpeak → Custom Web App.
   - Linear regression ($y = mx + b$) explanation card details trend classification logic.
   - Primary CTA button successfully routes to `dashboard.html`.
   - Layout is fully responsive across desktop, tablet, and mobile without horizontal overflow.
@@ -62,6 +62,16 @@ This document establishes the test scenarios, preconditions, execution steps, an
     - $|m| \le 1.5 \implies$ **STABLE** (Neutral badge)
   - Chart visually separates **Observed** (solid line), **Regression Line** (sage), and **Forecast Point** (highlighted dot in shaded future area).
   - Explicit section: *"How the Prediction Works"* is visible.
+
+### TEST CLOUD-001: Real ESP32 ThingSpeak Upload, Status & Connectivity Verification
+- **Given:** ESP32 is configured via gitignored `firmware/config.h` and flashed to a private ThingSpeak test channel (then switched to public read-only for web integration).
+- **When:** ESP32 completes multiple upload cycles (`≥ 15s` apart).
+- **Then:**
+  - ThingSpeak receives all five fields (`field1..field5`: Temperature, Humidity, Pressure, MQ135_Raw_Response, Sound_RMS_Relative) plus `status` (`NORMAL` or `WARNING`).
+  - Website polls `feeds.json?results=1&status=true` every 15s with zero API keys exposed in the browser.
+  - Connectivity state transitions accurately: `0–120s` → `ONLINE`, `121–300s` → `STALE`, `> 300s` → `OFFLINE`, missing/invalid timestamp → `UNAVAILABLE`.
+  - Displayed overall environmental status matches the ESP32-reported ThingSpeak `status`.
+  - Zero references to Blynk or private write credentials remain anywhere in tracked frontend files.
 
 ### TEST ALRT-001: Threshold Evaluation & Event Logging
 - **Given:** Noise reading spikes to 85 dB (exceeding 80 dB Critical threshold).

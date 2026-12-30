@@ -6,32 +6,30 @@ This document specifies credential security, environment configurations, and con
 ---
 
 ## 1. Secrets & Credential Policy
-- **ZERO Hardcoded Secrets:** Wi-Fi SSID, Wi-Fi password, Blynk Auth Tokens, and ThingSpeak Write Keys must NEVER be committed to Git.
-- **Configuration Templates:** Store placeholders in `.env.example` and `config.example.h`.
+- **ZERO Hardcoded Secrets:** Wi-Fi SSID, Wi-Fi password, and `THINGSPEAK_WRITE_API_KEY` must NEVER be committed to Git or placed in any frontend code or browser storage.
+- **Production Read Access:** Because ENVORA is a static frontend with no backend server, production website integration uses a **public read-only ThingSpeak channel** (no API keys in the browser).
+- **Development vs. Production:** Keep the ThingSpeak channel **private** during development and testing; switch it to **public read-only** only when ready for website integration.
+- **Configuration Templates:** Store placeholders in `.env.example`, `firmware/config.example.h`, and `web/js/config.example.js`.
 
 ---
 
 ## 2. Configuration Storage Layers
 
-### 2.1 Hardware / Firmware Layer (`firmware/config.h`)
+### 2.1 Hardware / Firmware Layer (`firmware/config.h` — gitignored)
+Copy `firmware/config.example.h` to `firmware/config.h` and enter local credentials:
 ```cpp
-// Example firmware config template
+// Example firmware config template (see firmware/config.example.h)
 #define WIFI_SSID "YOUR_WIFI_SSID"
-#define WIFI_PASS "YOUR_WIFI_PASS"
+#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
 
-#define BLYNK_TEMPLATE_ID "TMPLxxxxxx"
-#define BLYNK_DEVICE_NAME "Campus Environmental Station"
-#define BLYNK_AUTH_TOKEN  "YOUR_BLYNK_TOKEN"
-
-#define THINGSPEAK_CHANNEL_ID 0000000
-#define THINGSPEAK_WRITE_API_KEY "YOUR_WRITE_KEY"
+#define THINGSPEAK_CHANNEL_ID 0000000UL
+#define THINGSPEAK_WRITE_API_KEY "YOUR_THINGSPEAK_WRITE_API_KEY"
 ```
 
-### 2.2 Web Application Layer (`localStorage`)
-The frontend provides a lightweight **Settings Modal** (accessible via a subtle gear icon in navigation footer) allowing students/evaluators to configure credentials directly in browser storage:
-- `thingspeak_channel_id`: ThingSpeak Channel ID (e.g. `1234567`)
-- `thingspeak_read_key`: ThingSpeak Read API Key (optional for public channels)
-- `blynk_auth_token`: Blynk REST Auth Token
-- `telemetry_poll_interval_sec`: Polling rate (default: `15s`)
-- `prediction_window_size`: Number of points for linear regression (default: `20`)
-- `demo_mode`: Boolean flag (`true` / `false`)
+### 2.2 Web Application Layer (`web/js/config.example.js`)
+The static frontend requires **no secret keys** and stores **no credentials in `localStorage`**:
+- `thingspeakChannelId`: Public read-only ThingSpeak Channel ID (e.g. `'1234567'`)
+- `mode`: `'DEMO'` (default) or `'LIVE'`
+- `pollIntervalMs`: Polling rate in milliseconds (default: `15000`, matching ThingSpeak free tier)
+- `onlineMaxSec`: Max age for `ONLINE` state (`120`)
+- `staleMaxSec`: Max age for `STALE` state (`300`; `>300` = `OFFLINE`, invalid = `UNAVAILABLE`)

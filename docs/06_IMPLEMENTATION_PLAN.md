@@ -45,17 +45,17 @@ This document breaks down the development roadmap into atomic, testable engineer
 
 ---
 
-## PHASE 2 & 3: Cloud Integration (Blynk + ThingSpeak)
+## PHASE 2 & 3: Cloud Integration (ThingSpeak)
 
-### Task 2.1: Blynk Live Connector
-- **Objective:** Transmit live values (V1..V5) and device heartbeat to Blynk Cloud.
-- **Files Affected:** `firmware/firmware.ino`.
-- **DoD:** Blynk app or REST endpoint displays updated values without blocking sensor loop.
+### Task 2.1: ThingSpeak Status & Connectivity Logic
+- **Objective:** Evaluate authoritative `NORMAL`/`WARNING` status on ESP32, transmit via ThingSpeak `status`, and derive website connectivity (`ONLINE`/`STALE`/`OFFLINE`/`UNAVAILABLE`) from `created_at` age.
+- **Files Affected:** `firmware/config.example.h`, `firmware/README.md`, `web/js/data-layer.js`.
+- **DoD:** Channel feeds return `field1..field5` plus `status` (`NORMAL`/`WARNING`) without blocking the sensor loop.
 
 ### Task 3.1: ThingSpeak Historical Pipeline
-- **Objective:** Transmit timestamped 5-parameter payload to ThingSpeak every 15-20 seconds.
-- **Files Affected:** `firmware/firmware.ino`.
-- **DoD:** Feeds confirmed in ThingSpeak channel JSON output.
+- **Objective:** Transmit timestamped 5-parameter payload + `status` to ThingSpeak every 15–20 seconds (private during dev/testing, public read-only in production).
+- **Files Affected:** `firmware/README.md`, `web/js/data-layer.js`.
+- **DoD:** Feeds confirmed in ThingSpeak channel JSON output (`&status=true`).
 
 ---
 
@@ -67,9 +67,9 @@ This document breaks down the development roadmap into atomic, testable engineer
 - **DoD:** Consistent 6-item navigation with active state indicator and responsive behavior.
 
 ### Task 4.2: Frontend Data Layer (`data-layer.js`)
-- **Objective:** Create client-side service for fetching ThingSpeak & Blynk data, handling caching, error states, and providing realistic fallback DEMO data.
+- **Objective:** Create client-side service for fetching ThingSpeak latest/historical feeds (`&status=true`), handling 15s caching, timestamp connectivity, error states, and deterministic DEMO fallback data.
 - **Files Affected:** `web/js/data-layer.js`.
-- **DoD:** Exposes `getLatestTelemetry()`, `getHistoricalData(parameter, window)`, and `getDeviceStatus()`.
+- **DoD:** Exposes `getLatestTelemetry()`, `getHistoricalFeeds(parameter, window)`, and `getDeviceStatus()`.
 
 ### Task 4.3: Public Landing Page (`web/index.html`)
 - **Objective:** Implement public-facing gateway page introducing ENVORA, the 5 parameters, system architecture, explainable regression model, feature previews, and CTAs to the dashboard.

@@ -33,7 +33,7 @@ It introduces campus visitors, students, faculty evaluators, and academic observ
 2. **Campus Students & Observers:**
    - Seek immediate understanding of real campus environmental conditions, comfort metrics, and acoustic quiet zones.
 3. **IoT & Web Reviewers:**
-   - Interested in the clean architecture: edge microcontroller sensing, dual-cloud transmission (Blynk/ThingSpeak), and static client-side performance.
+   - Interested in the clean architecture: edge microcontroller sensing, single-cloud transmission (ThingSpeak), and static client-side performance.
 
 ---
 
@@ -92,7 +92,7 @@ The Landing Page follows a structured, narrative-driven vertical flow:
 
 - **Atmosphere:** Archival field journal meets modern scientific computational exhibit.
 - **Tagline / Badge:**
-  - Text: `ACADEMIC PROTOTYPE • ESP32 + BLYNK + THINGSPEAK`
+  - Text: `ACADEMIC PROTOTYPE • ESP32 + THINGSPEAK`
   - Style: Cream badge (`#F7F3E8`), Warm Beige border (`#E9E0CC`), Sage text (`#667A3E`), JetBrains Mono 11px uppercase.
 - **Main Headline (`headline-xl`):**
   - *"Observing, Explaining, and Projecting Campus Microclimates."*
@@ -133,7 +133,7 @@ Showcases the **strictly approved 5 parameters** across 5 archival specimen card
 | **02** | **Humidity** | BME280 | 0% to 100% RH ($\pm 3\%$) | Indoor air dryness and respiratory comfort assessment. |
 | **03** | **Atmospheric Pressure**| BME280 | 800 to 1100 hPa ($\pm 1\text{ hPa}$) | Synoptic barometric tracking and micro-weather front detection. |
 | **04** | **Gas Response** | MQ-135 | 0 to 4095 ADC (Relative Index) | Real-time relative air/gas response and ventilation turnover rate. |
-| **05** | **Environmental Noise** | INMP441 | 30 to 110 dB SPL | Acoustic study zone classification and disturbance tracking. |
+| **05** | **Environmental Noise** | INMP441 | Relative Sound RMS (uncalibrated) | Relative acoustic activity tracking (pending hardware calibration). |
 
 *Explicit note on card section:* Clearly emphasizes that particulate matter sensors (PM2.5/PM10) are intentionally excluded in favor of calibrated physical solid-state parameters.
 
@@ -150,8 +150,8 @@ BME280 (I2C) + MQ-135 (ADC) + INMP441 (I2S) sample environment every 2 seconds.
 Step 02: Edge Processing (ESP32)
 ESP32 DevKit V1 applies moving average filters, updates local LCD, and drives state LEDs.
        ↓
-Step 03: Dual-Cloud Transmission
-Wi-Fi publishes live telemetry to Blynk (V1..V5) and timestamped feeds to ThingSpeak.
+Step 03: Cloud Transmission
+Wi-Fi publishes fields 1..5 and authoritative NORMAL/WARNING status to ThingSpeak (≥15s).
        ↓
 Step 04: Client-Side Web Intelligence
 Custom web application fetches cloud feeds, computes linear regression, and renders 6 screens.
@@ -205,7 +205,7 @@ A tabbed or sequential showcase highlighting each of the 6 application screens:
 - **Navigation Columns:**
   - *Console Screens:* Dashboard, Live Monitoring, Historical Analysis, Prediction, Alerts, Reports.
   - *Hardware & Sensors:* BME280 Sensor, MQ-135 Gas Module, INMP441 I2S Mic, ESP32 DevKit V1.
-  - *Cloud & Infrastructure:* Blynk Live Gateway, ThingSpeak Time-Series, Static Web Client.
+  - *Cloud & Infrastructure:* ThingSpeak Time-Series & REST API, Static Web Client.
 - **Copyright & Academic Notice:**
   - *"Designed and developed for College Major Project Evaluation. Architectural Invariants locked. Canopy & Commons Design System."*
 
@@ -254,6 +254,6 @@ A tabbed or sequential showcase highlighting each of the 6 application screens:
 - [ ] **Canopy & Commons Fidelity:** 100% adherence to ivory/cream/olive palette with no blues, purples, or neon accents.
 - [ ] **Parameter Strictness:** Mentions exactly the 5 approved parameters (Temp, Humidity, Pressure, Gas Response, Noise). **Zero PM2.5/PM10/AQI references.**
 - [ ] **CTA Functionality:** All CTAs cleanly route to `dashboard.html` or designated sub-pages.
-- [ ] **Architecture Explanation:** Accurately depicts ESP32 → Blynk / ThingSpeak → Custom Web App.
+- [ ] **Architecture Explanation:** Accurately depicts ESP32 → ThingSpeak → Custom Web App.
 - [ ] **Linear Regression Rigor:** Clearly articulates $y = mx + b$ as sensor-response prediction, avoiding false air quality index claims.
 - [ ] **Responsive Integrity:** Tested and verified across desktop, tablet, and mobile breakpoints without layout breaks or horizontal overflow.

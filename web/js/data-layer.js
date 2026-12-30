@@ -1,16 +1,16 @@
 /**
- * ENVORA — Client-Side Data Layer Boundary (Phase 2 Data Integration)
- * Source of Truth: Approved Phase 2 Implementation Plan, docs/07_DATA_CONTRACT.md,
- * and docs/08_INTEGRATION_SPECIFICATION.md
- * 
+ * ENVORA — Client-Side Data Layer Boundary (ThingSpeak-Only Architecture)
+ * Architecture: Sensors (BME280, MQ-135, INMP441) -> ESP32 DevKit V1 -> Wi-Fi -> ThingSpeak -> ENVORA Website
+ *
  * Responsibilities:
- * - Single point of access for application telemetry and historical data.
- * - Connects to ThingSpeak (historical feeds) and Blynk (live telemetry polling).
+ * - Single point of access for telemetry, status, connectivity, and historical feeds from ThingSpeak.
  * - Enforces the strict 5-parameter data contract (zero PM / AQI).
- * - Implements 15-second in-memory response caching adhering to API rate limits.
- * - Standardizes data normalization and null-safety without calculating environmental status.
- * - Provides graceful fallback to cached observations or deterministic DEMO fixtures.
- * - Strict zero-credential storage in browser persistence.
+ * - Uses public read-only ThingSpeak channel access in production (zero private keys in browser).
+ * - Implements 15-second in-memory caching adhering to ThingSpeak free-tier rate limits.
+ * - Preserves ESP32-reported status (NORMAL / WARNING) from ThingSpeak `status` field (&status=true).
+ * - Computes connectivity strictly from created_at age (0–120s ONLINE, 121–300s STALE, >300s OFFLINE, invalid UNAVAILABLE).
+ * - Strict null-safety (never replaces missing readings with 0 or fabricates timestamps).
+ * - Controlled DEMO fallback when ThingSpeak is unconfigured or unreachable.
  */
 
 (function (root, factory) {
@@ -31,36 +31,49 @@
     NOISE: 'noise'
   });
 
-  // Locked cache time-to-live: exactly 15 seconds (docs/08 §1.2 & §3)
+  // Locked cache & polling TTL: 15 seconds (ThingSpeak free-tier minimum)
   var CACHE_TTL_MS = 15000;
 
-  // Runtime In-Memory Configuration (Never stored in browser persistent storage)
+  // Connectivity thresholds (seconds since latest valid ThingSpeak created_at)
+  var ONLINE_MAX_SEC = 120;
+  var STALE_MAX_SEC = 300;
+
+  // Runtime In-Memory Configuration (public read-only Channel ID only; zero secret keys in browser)
   var _config = {
     thingspeakChannelId: '',
-    thingspeakReadKey: '',
-    blynkAuthToken: '',
-    mode: 'DEMO'
+    mode: 'DEMO',
+    pollIntervalMs: CACHE_TTL_MS,
+    onlineMaxSec: ONLINE_MAX_SEC,
+    staleMaxSec: STALE_MAX_SEC
   };
 
-  // Check for safe global config if loaded in browser
   if (typeof window !== 'undefined' && window.ENVORA_CONFIG) {
     _config.thingspeakChannelId = window.ENVORA_CONFIG.thingspeakChannelId || '';
-    _config.thingspeakReadKey = window.ENVORA_CONFIG.thingspeakReadKey || '';
-    _config.blynkAuthToken = window.ENVORA_CONFIG.blynkAuthToken || '';
     _config.mode = window.ENVORA_CONFIG.mode === 'LIVE' ? 'LIVE' : 'DEMO';
+    if (typeof window.ENVORA_CONFIG.pollIntervalMs === 'number' && window.ENVORA_CONFIG.pollIntervalMs >= CACHE_TTL_MS) {
+      _config.pollIntervalMs = window.ENVORA_CONFIG.pollIntervalMs;
+    }
+    if (typeof window.ENVORA_CONFIG.onlineMaxSec === 'number') {
+      _config.onlineMaxSec = window.ENVORA_CONFIG.onlineMaxSec;
+    }
+    if (typeof window.ENVORA_CONFIG.staleMaxSec === 'number') {
+      _config.staleMaxSec = window.ENVORA_CONFIG.staleMaxSec;
+    }
   }
 
   // In-Memory Cache Store
   var _cache = {};
 
-  // Deterministic sample fixtures representing nominal campus conditions
+  // Deterministic DEMO sample fixtures representing nominal campus conditions
   var NOMINAL_LATEST_FIXTURE = Object.freeze({
     timestamp: '2026-11-20T14:32:00Z',
-    temperature: 24.8,       // °C (BME280)
-    humidity: 61.0,          // % RH (BME280)
-    pressure: 1013.2,        // hPa (BME280)
-    gas_response: 469,       // Raw Index (MQ-135)
-    noise: 48.0,             // dB SPL (INMP441)
+    temperature: 24.8,       // °C (BME280, field1)
+    humidity: 61.0,          // % RH (BME280, field2)
+    pressure: 1013.2,        // hPa (BME280, field3)
+    gas_response: 469,       // raw ADC (MQ-135, field4)
+    noise: 48.0,             // Sound RMS Relative (INMP441, field5 — uncalibrated)
+    status: 'NORMAL',        // ESP32-reported status (DEMO fixture)
+    statusSource: 'DEMO_FIXTURE',
     availability: {
       temperature: true,
       humidity: true,
@@ -68,46 +81,42 @@
       gas_response: true,
       noise: true
     },
+    connectivity: 'ONLINE',
     freshness: 'LIVE',
     online: true,
+    ageSec: 0,
     mode: 'DEMO',
     source: 'DEMO',
     error: null
   });
 
-  // Deterministic historical fixtures (15 sequential records for testing charts)
+  // Deterministic historical DEMO fixtures (15 sequential records)
   var DETERMINISTIC_HISTORICAL_FIXTURE = [
-    { timestamp: '2026-11-20T11:00:00Z', temperature: 23.5, humidity: 64.0, pressure: 1012.8, gas_response: 420, noise: 46.2 },
-    { timestamp: '2026-11-20T11:15:00Z', temperature: 23.7, humidity: 63.5, pressure: 1012.9, gas_response: 428, noise: 47.1 },
-    { timestamp: '2026-11-20T11:30:00Z', temperature: 23.9, humidity: 63.0, pressure: 1013.0, gas_response: 435, noise: 45.8 },
-    { timestamp: '2026-11-20T11:45:00Z', temperature: 24.1, humidity: 62.5, pressure: 1013.0, gas_response: 447, noise: 48.0 },
-    { timestamp: '2026-11-20T12:00:00Z', temperature: 24.3, humidity: 62.0, pressure: 1013.1, gas_response: 456, noise: 52.4 },
-    { timestamp: '2026-11-20T12:15:00Z', temperature: 24.5, humidity: 61.8, pressure: 1013.1, gas_response: 469, noise: 49.3 },
-    { timestamp: '2026-11-20T12:30:00Z', temperature: 24.6, humidity: 61.5, pressure: 1013.2, gas_response: 471, noise: 50.1 },
-    { timestamp: '2026-11-20T12:45:00Z', temperature: 24.7, humidity: 61.2, pressure: 1013.2, gas_response: 478, noise: 47.8 },
-    { timestamp: '2026-11-20T13:00:00Z', temperature: 24.8, humidity: 61.0, pressure: 1013.2, gas_response: 486, noise: 48.5 },
-    { timestamp: '2026-11-20T13:15:00Z', temperature: 24.8, humidity: 61.0, pressure: 1013.3, gas_response: 493, noise: 47.2 },
-    { timestamp: '2026-11-20T13:30:00Z', temperature: 24.9, humidity: 60.8, pressure: 1013.3, gas_response: 501, noise: 51.0 },
-    { timestamp: '2026-11-20T13:45:00Z', temperature: 25.0, humidity: 60.5, pressure: 1013.2, gas_response: 508, noise: 49.6 },
-    { timestamp: '2026-11-20T14:00:00Z', temperature: 25.0, humidity: 60.4, pressure: 1013.2, gas_response: 512, noise: 48.8 },
-    { timestamp: '2026-11-20T14:15:00Z', temperature: 24.9, humidity: 60.7, pressure: 1013.2, gas_response: 519, noise: 47.9 },
-    { timestamp: '2026-11-20T14:30:00Z', temperature: 24.8, humidity: 61.0, pressure: 1013.2, gas_response: 524, noise: 48.0 }
+    { timestamp: '2026-11-20T11:00:00Z', temperature: 23.5, humidity: 64.0, pressure: 1012.8, gas_response: 420, noise: 46.2, status: 'NORMAL' },
+    { timestamp: '2026-11-20T11:15:00Z', temperature: 23.7, humidity: 63.5, pressure: 1012.9, gas_response: 428, noise: 47.1, status: 'NORMAL' },
+    { timestamp: '2026-11-20T11:30:00Z', temperature: 23.9, humidity: 63.0, pressure: 1013.0, gas_response: 435, noise: 45.8, status: 'NORMAL' },
+    { timestamp: '2026-11-20T11:45:00Z', temperature: 24.1, humidity: 62.5, pressure: 1013.0, gas_response: 447, noise: 48.0, status: 'NORMAL' },
+    { timestamp: '2026-11-20T12:00:00Z', temperature: 24.3, humidity: 62.0, pressure: 1013.1, gas_response: 456, noise: 52.4, status: 'NORMAL' },
+    { timestamp: '2026-11-20T12:15:00Z', temperature: 24.5, humidity: 61.8, pressure: 1013.1, gas_response: 469, noise: 49.3, status: 'NORMAL' },
+    { timestamp: '2026-11-20T12:30:00Z', temperature: 24.6, humidity: 61.5, pressure: 1013.2, gas_response: 471, noise: 50.1, status: 'NORMAL' },
+    { timestamp: '2026-11-20T12:45:00Z', temperature: 24.7, humidity: 61.2, pressure: 1013.2, gas_response: 478, noise: 47.8, status: 'NORMAL' },
+    { timestamp: '2026-11-20T13:00:00Z', temperature: 24.8, humidity: 61.0, pressure: 1013.2, gas_response: 486, noise: 48.5, status: 'NORMAL' },
+    { timestamp: '2026-11-20T13:15:00Z', temperature: 24.8, humidity: 61.0, pressure: 1013.3, gas_response: 493, noise: 47.2, status: 'NORMAL' },
+    { timestamp: '2026-11-20T13:30:00Z', temperature: 24.9, humidity: 60.8, pressure: 1013.3, gas_response: 501, noise: 51.0, status: 'NORMAL' },
+    { timestamp: '2026-11-20T13:45:00Z', temperature: 25.0, humidity: 60.5, pressure: 1013.2, gas_response: 508, noise: 49.6, status: 'NORMAL' },
+    { timestamp: '2026-11-20T14:00:00Z', temperature: 25.0, humidity: 60.4, pressure: 1013.2, gas_response: 512, noise: 48.8, status: 'NORMAL' },
+    { timestamp: '2026-11-20T14:15:00Z', temperature: 24.9, humidity: 60.7, pressure: 1013.2, gas_response: 519, noise: 47.9, status: 'NORMAL' },
+    { timestamp: '2026-11-20T14:30:00Z', temperature: 24.8, humidity: 61.0, pressure: 1013.2, gas_response: 524, noise: 48.0, status: 'NORMAL' }
   ];
 
-  /**
-   * Helper: Cache accessor
-   */
   function getCached(key) {
     var entry = _cache[key];
-    if (entry && (Date.now() - entry.time < CACHE_TTL_MS)) {
+    if (entry && (Date.now() - entry.time < _config.pollIntervalMs)) {
       return entry.data;
     }
     return null;
   }
 
-  /**
-   * Helper: Cache writer
-   */
   function setCached(key, data) {
     _cache[key] = {
       time: Date.now(),
@@ -115,53 +124,88 @@
     };
   }
 
-  /**
-   * Helper: Clears the in-memory cache
-   */
   function clearCache() {
     _cache = {};
   }
 
-  /**
-   * Helper: Converts input to safe number or null
-   */
   function parseSensorNumber(val) {
     if (val === null || val === undefined || val === '') return null;
     var num = parseFloat(val);
-    return isNaN(num) ? null : num;
+    return isNaN(num) || !isFinite(num) ? null : num;
+  }
+
+  /**
+   * Normalizes ESP32-reported ThingSpeak `status` field strictly to 'NORMAL', 'WARNING', or null.
+   */
+  function normalizeStatus(rawStatus) {
+    if (typeof rawStatus !== 'string') return null;
+    var cleaned = rawStatus.trim().toUpperCase();
+    if (cleaned === 'NORMAL' || cleaned === 'WARNING') {
+      return cleaned;
+    }
+    return null;
+  }
+
+  /**
+   * Derives device connectivity strictly from feed created_at timestamp age.
+   *   0–120s   : ONLINE  (freshness: 'LIVE', online: true)
+   *   121–300s : STALE   (freshness: 'STALE', online: false)
+   *   >300s    : OFFLINE (freshness: 'OFFLINE', online: false)
+   *   missing / invalid : UNAVAILABLE (freshness: 'UNAVAILABLE', online: false)
+   */
+  function computeConnectivity(timestampStr, nowMs) {
+    if (timestampStr === null || timestampStr === undefined || timestampStr === '') {
+      return { connectivity: 'UNAVAILABLE', freshness: 'UNAVAILABLE', online: false, ageSec: null, isoTimestamp: null };
+    }
+
+    var parsedMs = Date.parse(timestampStr);
+    if (isNaN(parsedMs)) {
+      return { connectivity: 'UNAVAILABLE', freshness: 'UNAVAILABLE', online: false, ageSec: null, isoTimestamp: null };
+    }
+
+    var refNow = (typeof nowMs === 'number' && !isNaN(nowMs)) ? nowMs : Date.now();
+    var ageSec = Math.max(0, Math.floor((refNow - parsedMs) / 1000));
+    var isoTimestamp = new Date(parsedMs).toISOString();
+
+    if (ageSec <= _config.onlineMaxSec) {
+      return { connectivity: 'ONLINE', freshness: 'LIVE', online: true, ageSec: ageSec, isoTimestamp: isoTimestamp };
+    }
+    if (ageSec <= _config.staleMaxSec) {
+      return { connectivity: 'STALE', freshness: 'STALE', online: false, ageSec: ageSec, isoTimestamp: isoTimestamp };
+    }
+    return { connectivity: 'OFFLINE', freshness: 'OFFLINE', online: false, ageSec: ageSec, isoTimestamp: isoTimestamp };
   }
 
   /**
    * Normalizes a raw ThingSpeak feed record into the authoritative 5-parameter contract.
    * Field Mapping (docs/07 §1):
-   * field1 -> temperature, field2 -> humidity, field3 -> pressure, field4 -> gas_response, field5 -> noise
+   *   field1 -> temperature        (Temperature, °C)
+   *   field2 -> humidity           (Humidity, %)
+   *   field3 -> pressure           (Pressure, hPa)
+   *   field4 -> gas_response       (MQ135_Raw_Response, 0–4095 raw ADC)
+   *   field5 -> noise              (Sound_RMS_Relative, uncalibrated rel RMS)
+   *   status -> status             ('NORMAL' | 'WARNING', ESP32-authoritative)
    */
-  function normalizeThingSpeakRecord(feed) {
-    if (!feed) return null;
+  function normalizeThingSpeakRecord(feed, nowMs) {
+    if (!feed || typeof feed !== 'object') return null;
 
     var temp = parseSensorNumber(feed.field1);
     var hum = parseSensorNumber(feed.field2);
     var press = parseSensorNumber(feed.field3);
     var gas = parseSensorNumber(feed.field4);
     var noise = parseSensorNumber(feed.field5);
-
-    var timestamp = feed.created_at || new Date().toISOString();
-    try {
-      var d = new Date(timestamp);
-      if (!isNaN(d.getTime())) {
-        timestamp = d.toISOString();
-      }
-    } catch (e) {
-      timestamp = new Date().toISOString();
-    }
+    var status = normalizeStatus(feed.status);
+    var conn = computeConnectivity(feed.created_at, nowMs);
 
     return {
-      timestamp: timestamp,
+      timestamp: conn.isoTimestamp,
       temperature: temp,
       humidity: hum,
       pressure: press,
       gas_response: gas,
       noise: noise,
+      status: status,
+      statusSource: status ? 'ESP32_THINGSPEAK' : 'UNAVAILABLE',
       availability: {
         temperature: temp !== null,
         humidity: hum !== null,
@@ -169,53 +213,16 @@
         gas_response: gas !== null,
         noise: noise !== null
       },
-      freshness: 'LIVE',
-      online: true,
+      connectivity: conn.connectivity,
+      freshness: conn.freshness,
+      online: conn.online,
+      ageSec: conn.ageSec,
       mode: 'LIVE',
       source: 'THINGSPEAK',
       error: null
     };
   }
 
-  /**
-   * Normalizes a raw Blynk payload into the authoritative 5-parameter contract.
-   * Virtual Pin Mapping (docs/07 §1):
-   * v1 -> temperature, v2 -> humidity, v3 -> pressure, v4 -> gas_response, v5 -> noise
-   */
-  function normalizeBlynkPayload(raw, isConnected) {
-    var temp = parseSensorNumber(raw.v1 || raw.V1);
-    var hum = parseSensorNumber(raw.v2 || raw.V2);
-    var press = parseSensorNumber(raw.v3 || raw.V3);
-    var gas = parseSensorNumber(raw.v4 || raw.V4);
-    var noise = parseSensorNumber(raw.v5 || raw.V5);
-
-    var online = (isConnected === true || isConnected === 'true');
-
-    return {
-      timestamp: new Date().toISOString(),
-      temperature: temp,
-      humidity: hum,
-      pressure: press,
-      gas_response: gas,
-      noise: noise,
-      availability: {
-        temperature: temp !== null,
-        humidity: hum !== null,
-        pressure: press !== null,
-        gas_response: gas !== null,
-        noise: noise !== null
-      },
-      freshness: online ? 'LIVE' : 'OFFLINE',
-      online: online,
-      mode: 'LIVE',
-      source: 'BLYNK',
-      error: null
-    };
-  }
-
-  /**
-   * Safe fetch abstraction supporting browser and node test environments.
-   */
   function safeFetch(url, options) {
     var fetchFn = null;
     if (typeof fetch === 'function') {
@@ -231,57 +238,48 @@
     return fetchFn(url, options || {});
   }
 
-  /**
-   * Fetches latest telemetry from Blynk via periodic REST polling.
-   */
-  function pollBlynkTelemetry() {
-    if (!_config.blynkAuthToken) {
-      return Promise.reject(new Error('Blynk Auth Token is not configured.'));
-    }
-
-    var token = encodeURIComponent(_config.blynkAuthToken);
-    var dataUrl = 'https://blynk.cloud/external/api/get?token=' + token + '&v1&v2&v3&v4&v5';
-    var statusUrl = 'https://blynk.cloud/external/api/isHardwareConnected?token=' + token;
-
-    var statusPromise = safeFetch(statusUrl)
-      .then(function (res) { return res.text(); })
-      .then(function (text) { return text.trim() === 'true'; })
-      .catch(function () { return false; });
-
-    var dataPromise = safeFetch(dataUrl)
-      .then(function (res) {
-        if (!res.ok) {
-          throw new Error('Blynk HTTP error ' + res.status);
-        }
-        return res.json();
-      });
-
-    return Promise.all([dataPromise, statusPromise]).then(function (results) {
-      var rawData = results[0];
-      var isConnected = results[1];
-      return normalizeBlynkPayload(rawData, isConnected);
-    });
+  function buildFeedsUrl(resultsCount) {
+    var channelId = encodeURIComponent(_config.thingspeakChannelId);
+    return 'https://api.thingspeak.com/channels/' + channelId + '/feeds.json?results=' + resultsCount + '&status=true';
   }
 
   /**
-   * Fetches historical feeds from ThingSpeak.
+   * Fetches latest single feed entry + ESP32 status from public read-only ThingSpeak channel.
+   */
+  function fetchThingSpeakLatest() {
+    if (!_config.thingspeakChannelId) {
+      return Promise.reject(new Error('ThingSpeak Channel ID is not configured.'));
+    }
+
+    return safeFetch(buildFeedsUrl(1))
+      .then(function (res) {
+        if (!res.ok) {
+          throw new Error('ThingSpeak HTTP error ' + res.status);
+        }
+        return res.json();
+      })
+      .then(function (json) {
+        if (!json || !json.feeds || !Array.isArray(json.feeds) || json.feeds.length === 0) {
+          throw new Error('ThingSpeak channel returned no feed entries.');
+        }
+        var latestFeed = json.feeds[json.feeds.length - 1];
+        return normalizeThingSpeakRecord(latestFeed);
+      });
+  }
+
+  /**
+   * Fetches historical time-series feeds (+ status) from public read-only ThingSpeak channel.
    */
   function fetchThingSpeakHistorical(parameter, windowKey) {
     if (!_config.thingspeakChannelId) {
       return Promise.reject(new Error('ThingSpeak Channel ID is not configured.'));
     }
 
-    var channelId = encodeURIComponent(_config.thingspeakChannelId);
     var resultsCount = 96; // default 24h window
     if (windowKey === '7D') resultsCount = 672;
     if (windowKey === '30D') resultsCount = 2880;
 
-    var url = 'https://api.thingspeak.com/channels/' + channelId + '/feeds.json?results=' + resultsCount;
-    if (_config.thingspeakReadKey) {
-      url += '&api_key=' + encodeURIComponent(_config.thingspeakReadKey);
-    }
-
-    return safeFetch(url)
+    return safeFetch(buildFeedsUrl(resultsCount))
       .then(function (res) {
         if (!res.ok) {
           throw new Error('ThingSpeak HTTP error ' + res.status);
@@ -296,10 +294,11 @@
         var normalizedList = [];
         for (var i = 0; i < json.feeds.length; i++) {
           var rec = normalizeThingSpeakRecord(json.feeds[i]);
-          if (rec && rec[parameter] !== null) {
+          if (rec && rec.timestamp !== null && rec[parameter] !== null) {
             normalizedList.push({
               timestamp: rec.timestamp,
-              value: rec[parameter]
+              value: rec[parameter],
+              status: rec.status
             });
           }
         }
@@ -308,46 +307,53 @@
   }
 
   /**
-   * Public: Retrieves current telemetry readings.
-   * In LIVE mode, polls Blynk (or cached). Falls back to cached data with STALE flag or DEMO fixture.
+   * Public: Retrieves latest telemetry + ESP32 status + timestamp connectivity.
    */
   function getLatestTelemetry() {
     var cacheKey = 'telemetry_latest';
 
-    // 1. In DEMO mode or missing credentials: return deterministic fixture immediately
-    if (_config.mode !== 'LIVE' || !_config.blynkAuthToken) {
+    if (_config.mode !== 'LIVE' || !_config.thingspeakChannelId) {
       return Promise.resolve(Object.assign({}, NOMINAL_LATEST_FIXTURE));
     }
 
-    // 2. Check 15-second in-memory cache
     var cached = getCached(cacheKey);
     if (cached) {
-      return Promise.resolve(Object.assign({}, cached));
+      // Re-evaluate connectivity age dynamically on cached records
+      var recheck = computeConnectivity(cached.timestamp);
+      return Promise.resolve(Object.assign({}, cached, {
+        connectivity: recheck.connectivity,
+        freshness: recheck.freshness,
+        online: recheck.online,
+        ageSec: recheck.ageSec
+      }));
     }
 
-    // 3. Poll Blynk REST API
-    return pollBlynkTelemetry().then(function (normalized) {
+    return fetchThingSpeakLatest().then(function (normalized) {
       setCached(cacheKey, normalized);
       return Object.assign({}, normalized);
     }).catch(function (err) {
-      // 4. Fallback on network or cloud error
       if (_cache[cacheKey] && _cache[cacheKey].data) {
         var staleRecord = Object.assign({}, _cache[cacheKey].data);
         staleRecord.freshness = 'STALE';
+        staleRecord.connectivity = 'STALE';
+        staleRecord.online = false;
         staleRecord.error = err.message;
         return staleRecord;
       }
 
       var fallback = Object.assign({}, NOMINAL_LATEST_FIXTURE);
-      fallback.freshness = 'STALE';
+      fallback.freshness = 'UNAVAILABLE';
+      fallback.connectivity = 'UNAVAILABLE';
+      fallback.online = false;
+      fallback.source = 'DEMO_FALLBACK';
+      fallback.statusSource = 'DEMO_FALLBACK';
       fallback.error = err.message;
       return fallback;
     });
   }
 
   /**
-   * Public: Retrieves historical time-series records for a specific parameter.
-   * Strictly enforces the 5-parameter contract. Rejects unapproved metrics.
+   * Public: Retrieves historical time-series records for a specific parameter from ThingSpeak.
    */
   function getHistoricalFeeds(parameter, windowKey) {
     var validParams = Object.values(PARAMETERS);
@@ -358,90 +364,86 @@
     var winKey = windowKey || '24H';
     var cacheKey = 'hist_' + parameter + '_' + winKey;
 
-    // 1. In DEMO mode or missing channel ID: return deterministic fixture immediately
     if (_config.mode !== 'LIVE' || !_config.thingspeakChannelId) {
       var demoSeries = DETERMINISTIC_HISTORICAL_FIXTURE.map(function (item) {
         return {
           timestamp: item.timestamp,
-          value: item[parameter]
+          value: item[parameter],
+          status: item.status
         };
       });
       return Promise.resolve(demoSeries);
     }
 
-    // 2. Check 15-second in-memory cache
     var cached = getCached(cacheKey);
     if (cached) {
       return Promise.resolve(cached.slice());
     }
 
-    // 3. Fetch from ThingSpeak REST API
     return fetchThingSpeakHistorical(parameter, winKey).then(function (series) {
       setCached(cacheKey, series);
       return series.slice();
-    }).catch(function (err) {
-      // 4. Fallback on network or cloud error
+    }).catch(function () {
       if (_cache[cacheKey] && _cache[cacheKey].data) {
         return _cache[cacheKey].data.slice();
       }
 
-      var fallbackSeries = DETERMINISTIC_HISTORICAL_FIXTURE.map(function (item) {
+      return DETERMINISTIC_HISTORICAL_FIXTURE.map(function (item) {
         return {
           timestamp: item.timestamp,
-          value: item[parameter]
+          value: item[parameter],
+          status: item.status
         };
       });
-      return fallbackSeries;
     });
   }
 
   /**
-   * Public: Retrieves current hardware status.
+   * Public: Retrieves current device connectivity status derived from ThingSpeak created_at.
    */
   function getDeviceStatus() {
-    if (_config.mode !== 'LIVE' || !_config.blynkAuthToken) {
+    if (_config.mode !== 'LIVE' || !_config.thingspeakChannelId) {
       return Promise.resolve({
         online: true,
+        connectivity: 'ONLINE',
+        freshness: 'LIVE',
+        status: NOMINAL_LATEST_FIXTURE.status,
         lastTransmission: NOMINAL_LATEST_FIXTURE.timestamp,
-        mode: 'DEMO',
-        freshness: 'LIVE'
+        ageSec: 0,
+        mode: 'DEMO'
       });
     }
 
     return getLatestTelemetry().then(function (latest) {
       return {
         online: latest.online,
+        connectivity: latest.connectivity,
+        freshness: latest.freshness,
+        status: latest.status,
         lastTransmission: latest.timestamp,
-        mode: 'LIVE',
-        freshness: latest.freshness
+        ageSec: latest.ageSec,
+        mode: 'LIVE'
       };
     });
   }
 
-  /**
-   * Public: Toggles operational mode between 'LIVE' and 'DEMO'.
-   */
   function setMode(mode) {
     _config.mode = (mode === 'LIVE') ? 'LIVE' : 'DEMO';
     clearCache();
     return _config.mode;
   }
 
-  /**
-   * Public: Retrieves current operational mode.
-   */
   function getMode() {
     return _config.mode;
   }
 
   /**
-   * Public: Sets in-memory runtime credentials for session testing without storage persistence.
+   * Sets non-secret runtime configuration (public Channel ID / mode) for testing without storage persistence.
+   * NOTE: Write keys and private credentials are NEVER accepted or stored in the frontend.
    */
   function setRuntimeCredentials(creds) {
     if (!creds || typeof creds !== 'object') return;
     if (creds.thingspeakChannelId !== undefined) _config.thingspeakChannelId = String(creds.thingspeakChannelId);
-    if (creds.thingspeakReadKey !== undefined) _config.thingspeakReadKey = String(creds.thingspeakReadKey);
-    if (creds.blynkAuthToken !== undefined) _config.blynkAuthToken = String(creds.blynkAuthToken);
     if (creds.mode !== undefined) _config.mode = creds.mode === 'LIVE' ? 'LIVE' : 'DEMO';
     clearCache();
   }
@@ -449,6 +451,8 @@
   return {
     PARAMETERS: PARAMETERS,
     CACHE_TTL_MS: CACHE_TTL_MS,
+    ONLINE_MAX_SEC: ONLINE_MAX_SEC,
+    STALE_MAX_SEC: STALE_MAX_SEC,
     getLatestTelemetry: getLatestTelemetry,
     getHistoricalFeeds: getHistoricalFeeds,
     getDeviceStatus: getDeviceStatus,
@@ -457,6 +461,7 @@
     setRuntimeCredentials: setRuntimeCredentials,
     clearCache: clearCache,
     normalizeThingSpeakRecord: normalizeThingSpeakRecord,
-    normalizeBlynkPayload: normalizeBlynkPayload
+    normalizeStatus: normalizeStatus,
+    computeConnectivity: computeConnectivity
   };
 }));

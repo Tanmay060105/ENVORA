@@ -7,7 +7,7 @@ This document establishes the inviolable rules of engagement for Antigravity whe
 ## 1. Architectural Invariants (DO NOT VIOLATE)
 
 1. **Never Change the Locked Architecture**:
-   - The architecture is strictly: `Sensors (BME280, MQ-135, INMP441) → ESP32 DevKit V1 → Wi-Fi → Blynk / ThingSpeak → Custom Web App (HTML/CSS/JS)`.
+   - The architecture is strictly: `Sensors (BME280, MQ-135, INMP441) → ESP32 DevKit V1 → Wi-Fi → ThingSpeak → Custom Web App (HTML/CSS/JS)`.
    - Never introduce backend servers, microservices, or databases (NO FastAPI, Flask, Express, Node.js backend, PostgreSQL, MongoDB, Redis, Celery, MQTT, Mosquitto, Docker).
 
 2. **Strict Sensor Scope — NO PM SENSORS**:
@@ -25,8 +25,8 @@ This document establishes the inviolable rules of engagement for Antigravity whe
    - Show an explicit *insufficient data* state if $< 5$ points exist.
 
 5. **Security & Secrets**:
-   - NEVER commit or hardcode private API keys, Wi-Fi passwords, or Blynk tokens in public source code.
-   - Use configurable `localStorage` or `.env.example` templates.
+   - NEVER commit or hardcode private API keys, ThingSpeak Write API Keys, or Wi-Fi passwords in public source code or browser storage.
+   - Production website integration reads from a **public read-only ThingSpeak channel** (no keys in frontend); keep the channel private during development/testing. Store firmware credentials strictly in gitignored `firmware/config.h` or `.env.example` templates.
 
 ---
 

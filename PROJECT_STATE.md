@@ -1,8 +1,8 @@
 # Project State: Campus Environmental Intelligence System (ENVORA)
 
 **Last Updated:** 2026-12-30  
-**Overall Status:** Consolidated Landing Page Visual Polish & Persistent `Check Signals` Navigation Complete — All Desktop/Mobile Visual, Navigation, and Automated Checks Passed  
-**Active Architecture:** ESP32 → Blynk / ThingSpeak → Custom Web App (HTML/CSS/JS)
+**Overall Status:** ThingSpeak-Only Architecture Revision Complete (`ESP32 → Wi-Fi → ThingSpeak → ENVORA`) — Blynk Removed, Authoritative Status & Connectivity Implemented, Sound RMS (Relative) Aligned  
+**Active Architecture:** ESP32 DevKit V1 → Wi-Fi → ThingSpeak → Custom Web App (HTML/CSS/JS)
 
 ---
 
@@ -26,7 +26,8 @@
 | **Complete Art Direction Upgrade** | Holistic AETHER-level visual upgrade across all 10 scenes: corner registration ticks, optical reticles, fine technical datum ribbons, precision telemetry strips, diurnal splines, kinetic HUDs, architectural dial console, and spatial 3D collage | 🟢 Complete | Verified: 140/140 automated tests passed, all 10 scenes captured at 1080p, 4 responsive viewports verified, complete 20.32s loop video encoded |
 | **Final Compliance Review & Deliverables** | Strict compliance pass: removed confidence shading, removed station node 01 & continuous intake claims, corrected regional terminology, restored Scene 06 negative space, delivered contact sheet, fresh-load, spatial showcase, mobile suite & 20.32s video | 🟢 Complete | Verified: 140/140 tests passed, all 7 deliverables verified, all 6 monitoring pages 100% untouched |
 | **Visual Polish & Persistent CTA Pass** | Permanent frosted-olive `Check Signals` CTA outside scene containers (`dashboard.html`, contrast 8.66:1), fixed stray `</div></section>` after Scene 08, fixed 15 undefined CSS vars & brand underline, cleaned Hero/Scene 02/03/04/05/07/08 & mobile responsive layouts | 🟢 Complete | Verified: 140/140 automated tests passed, 25/25 CTA visibility/hit-tests & 10/10 live scene clicks to `dashboard.html` passed, 0 console errors, fresh desktop/mobile captures, before/after sheet & 20.32s WebM recorded |
-| **Phase 5** | Final Validation & Production Readiness | ⚪ Pending | Awaiting user start approval |
+| **ThingSpeak-Only Architecture Revision** | Removed Blynk from active code, config & docs; added `firmware/config.example.h`; public read-only ThingSpeak integration (`&status=true`, 15s polling, `0–120s ONLINE / 121–300s STALE / >300s OFFLINE / invalid UNAVAILABLE`); ESP32-authoritative `NORMAL`/`WARNING` status; `Sound RMS (Relative)` labels (threshold marked provisional pending hardware calibration); 2 text-only landing copy edits | 🟢 Complete | Verified: data-layer tests, intelligence tests, 140/140 landing regression tests, zero active Blynk hits, zero secrets in `web/`, zero layout/CSS edits |
+| **Phase 5** | Final Validation & Production Readiness | ⚪ Pending | Awaiting real ESP32 hardware calibration & ThingSpeak channel verification |
 
 ---
 

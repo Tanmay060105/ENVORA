@@ -7,7 +7,7 @@ This document provides the chronological demonstration procedure and verbal spea
 ## 1. Demonstration Flowchart
 
 ```text
-1. Station Power-On ──► 2. Sensor & LCD Inspection ──► 3. Blynk Live Verification
+1. Station Power-On ──► 2. Sensor & LCD Inspection ──► 3. ThingSpeak Channel Verification
                                                                 │
                                                                 ▼
 6. Reports Generation ◄── 5. Alert Trigger Demo ◄── 4. Web Application Walkthrough
@@ -20,12 +20,12 @@ This document provides the chronological demonstration procedure and verbal spea
 
 ### Stage 1: Physical Station & Sensor Walkthrough (2 minutes)
 - **Action:** Power the ESP32. Show LCD initial boot screen.
-- **Speaking Point:** *"Good morning faculty members. This is ENVORA, our Campus Environmental Intelligence System. We are sensing five environmental parameters: Temperature, Humidity, and Pressure via the BME280 sensor; ambient Gas Response via the MQ-135; and Environmental Acoustic Noise in decibels via the INMP441 I2S microphone."*
+- **Speaking Point:** *"Good morning faculty members. This is ENVORA, our Campus Environmental Intelligence System. We are sensing five environmental parameters: Temperature, Humidity, and Pressure via the BME280 sensor; ambient Gas Response via the MQ-135; and Environmental Sound RMS (Relative) via the INMP441 I2S microphone."*
 - **Visuals:** Point to LCD displaying live numbers and Green LED (Normal state).
 
 ### Stage 2: Cloud Telemetry (1 minute)
-- **Action:** Open Blynk app/dashboard and ThingSpeak channel on a tablet/laptop.
-- **Speaking Point:** *"The ESP32 processes sensor samples and pushes real-time telemetry to Blynk every 2 seconds, while transmitting timestamped time-series records to ThingSpeak for historical storage."*
+- **Action:** Open the ThingSpeak channel dashboard on a tablet/laptop.
+- **Speaking Point:** *"The ESP32 processes sensor samples, determines the authoritative NORMAL or WARNING status, and pushes timestamped 5-field time-series records plus status to ThingSpeak every 15 seconds."*
 
 ### Stage 3: Web Dashboard & Live Monitoring (3 minutes)
 - **Action:** Open `dashboard.html`.

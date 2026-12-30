@@ -54,9 +54,9 @@ To maintain strict phase boundaries, the following are **explicitly excluded fro
 
 - ❌ **No ESP32 Firmware Development:** Belongs to Phase 1.
 - ❌ **No Hardware Schematics:** Wiring documentation belongs to Phase 1.
-- ❌ **No Live Cloud Network Requests:** Live Blynk and ThingSpeak API calls belong to Phases 2, 3, and 5.
+- ❌ **No Live Cloud Network Requests:** Live ThingSpeak API calls belong to Phases 2, 3, and 5.
 - ❌ **No Sophisticated Environmental Physics Simulator:** Phase 0 uses deterministic, static sample fixture data only. Richer simulation can be added later if needed.
-- ❌ **No Credential Storage in Browser:** No Blynk auth tokens or private write keys will be stored in `localStorage` or browser persistence. No settings credential modal will be implemented.
+- ❌ **No Credential Storage in Browser:** No private write keys or secrets will be stored in `localStorage` or browser persistence. No settings credential modal will be implemented.
 - ❌ **No Page-Specific Feature Implementation:**
   - No Environmental Flow or Composite Status calculations (Phase 5: Dashboard).
   - No Live Telemetry stream entering from the right edge (Phase 5: Live Monitoring).
@@ -75,7 +75,7 @@ To maintain strict phase boundaries, the following are **explicitly excluded fro
 The Phase 0 plan strictly conforms to the locked architecture:
 
 ```text
-[ Physical Sensors ] ──► [ ESP32 DevKit V1 ] ──► [ Wi-Fi ] ──► [ Blynk + ThingSpeak ]
+[ Physical Sensors ] ──► [ ESP32 DevKit V1 ] ──► [ Wi-Fi ] ──► [ ThingSpeak ]
                                                                       │
                                                               REST API Feeds
                                                                       │
@@ -187,7 +187,7 @@ The Data Layer (`web/js/data-layer.js`) acts as the single integration boundary 
      - A simple LIVE/DEMO switching interface.
    - Complex environmental physics modeling or dynamic drift simulation will **not** be built in Phase 0.
 3. **No Sensitive Credentials in Browser Persistence:**
-   - Sensitive credentials (e.g. Blynk auth tokens, ThingSpeak write keys) will **not** be stored in `localStorage` or browser persistence.
+   - Sensitive credentials (e.g. ThingSpeak write keys, Wi-Fi passwords) will **not** be stored in `localStorage` or browser persistence.
    - Public read configurations (e.g. Public Channel ID) may be configured via environment placeholders or static config constants, but no credential settings modal will be created in Phase 0.
 
 ---
@@ -258,7 +258,7 @@ Before Phase 0 can be completed, the following verification gates must pass:
    - Verify `data-layer.js` models exactly the 5 parameters (`temperature`, `humidity`, `pressure`, `gas_response`, `noise`).
    - Confirm **zero** occurrences or properties for `pm10`, `pm25`, `pm10`, or `aqi`.
 5. **Security & Secrets Verification:**
-   - Confirm zero API keys, Wi-Fi passwords, or Blynk tokens are hardcoded or stored in `localStorage`.
+   - Confirm zero API keys, write keys, or Wi-Fi passwords are hardcoded or stored in `localStorage`.
    - Confirm `.gitignore` ignores `.env`.
 
 ---
