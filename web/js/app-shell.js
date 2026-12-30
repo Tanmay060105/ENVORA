@@ -75,6 +75,149 @@
   }
 
   /**
+   * Returns true whenever telemetry originates from DEMO fixtures or fallback sample data.
+   */
+  function isSampleData(data) {
+    if (!data) return true;
+    return data.isDemo === true || data.source === 'DEMO' || data.source === 'DEMO_FALLBACK';
+  }
+
+  /**
+   * Formats elapsed age in seconds without ever fabricating an age when timestamp is missing.
+   */
+  function formatAge(ageSec) {
+    if (ageSec === null || ageSec === undefined || typeof ageSec !== 'number' || isNaN(ageSec)) {
+      return 'No ThingSpeak timestamp';
+    }
+    if (ageSec < 60) return ageSec + 's ago';
+    var mins = Math.floor(ageSec / 60);
+    var secs = ageSec % 60;
+    return secs > 0 ? (mins + 'm ' + secs + 's ago') : (mins + 'm ago');
+  }
+
+  /**
+   * Resolves honest connectivity badge labels strictly from ThingSpeak timestamp state.
+   */
+  function getConnectivityMeta(data) {
+    var isDemo = isSampleData(data);
+    var source = data && data.source ? data.source : 'DEMO';
+    var conn = data && data.connectivity ? data.connectivity : 'UNAVAILABLE';
+    var isRealOnline = !isDemo && source === 'THINGSPEAK' && conn === 'ONLINE' && data.online === true;
+
+    if (isRealOnline) {
+      return {
+        key: 'ONLINE',
+        pillText: 'ESP32 • ONLINE',
+        sidebarText: 'Online',
+        dotVisible: true,
+        color: 'var(--color-state-normal)',
+        isRealOnline: true,
+        isSample: false
+      };
+    }
+
+    if (source === 'DEMO_FALLBACK') {
+      return {
+        key: 'UNAVAILABLE',
+        pillText: 'DEMO • ThingSpeak UNAVAILABLE',
+        sidebarText: 'Unavailable',
+        dotVisible: false,
+        color: 'var(--color-state-warning)',
+        isRealOnline: false,
+        isSample: true
+      };
+    }
+
+    if (isDemo) {
+      return {
+        key: 'DEMO',
+        pillText: 'DEMO / SAMPLE DATA',
+        sidebarText: 'Sample Data',
+        dotVisible: false,
+        color: 'var(--color-state-warning)',
+        isRealOnline: false,
+        isSample: true
+      };
+    }
+
+    if (conn === 'STALE') {
+      return {
+        key: 'STALE',
+        pillText: 'ESP32 • STALE',
+        sidebarText: 'Stale',
+        dotVisible: false,
+        color: 'var(--color-state-warning)',
+        isRealOnline: false,
+        isSample: false
+      };
+    }
+
+    if (conn === 'OFFLINE') {
+      return {
+        key: 'OFFLINE',
+        pillText: 'ESP32 • OFFLINE',
+        sidebarText: 'Offline',
+        dotVisible: false,
+        color: '#B84A39',
+        isRealOnline: false,
+        isSample: false
+      };
+    }
+
+    return {
+      key: 'UNAVAILABLE',
+      pillText: 'ESP32 • UNAVAILABLE',
+      sidebarText: 'Unavailable',
+      dotVisible: false,
+      color: 'var(--color-text-muted)',
+      isRealOnline: false,
+      isSample: false
+    };
+  }
+
+  /**
+   * Synchronizes shared header hardware pill and sidebar station status badge across all 6 pages.
+   */
+  function updateStatusIndicators(data) {
+    if (typeof document === 'undefined') return;
+    var meta = getConnectivityMeta(data);
+
+    var hwPills = document.querySelectorAll('.hardware-pill');
+    hwPills.forEach(function (pill) {
+      var dot = pill.querySelector('.pulse-dot, .relative-pulse-wrapper');
+      var span = pill.querySelector('#stream-status-pill') || pill.querySelector('span:last-child');
+      if (span) {
+        span.textContent = meta.pillText;
+      }
+      if (dot) {
+        dot.style.display = meta.dotVisible ? '' : 'none';
+      }
+      pill.style.color = meta.color;
+    });
+
+    var nodeStatuses = document.querySelectorAll('.node-status-online');
+    nodeStatuses.forEach(function (el) {
+      el.style.color = meta.color;
+      var dot = el.querySelector('.pulse-dot');
+      if (dot) {
+        dot.style.display = meta.dotVisible ? '' : 'none';
+      }
+      // Update text node following dot without destroying markup
+      var updated = false;
+      for (var i = el.childNodes.length - 1; i >= 0; i--) {
+        if (el.childNodes[i].nodeType === 3 && el.childNodes[i].textContent.trim().length > 0) {
+          el.childNodes[i].textContent = ' ' + meta.sidebarText;
+          updated = true;
+          break;
+        }
+      }
+      if (!updated) {
+        el.appendChild(document.createTextNode(' ' + meta.sidebarText));
+      }
+    });
+  }
+
+  /**
    * Initializes the application shell on DOMContentLoaded.
    */
   function init() {
@@ -96,6 +239,10 @@
     NAV_ITEMS: NAV_ITEMS,
     getActiveRoute: getActiveRoute,
     renderNav: renderNav,
+    isSampleData: isSampleData,
+    formatAge: formatAge,
+    getConnectivityMeta: getConnectivityMeta,
+    updateStatusIndicators: updateStatusIndicators,
     init: init
   };
 }));

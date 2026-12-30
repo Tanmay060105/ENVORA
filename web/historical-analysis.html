@@ -28,8 +28,8 @@
       <div class="app-sidebar-bottom">
         <div class="station-node-card">
           <div class="node-header">
-            <span>Historical Ingestion</span>
-            <span class="node-status-online"><span class="pulse-dot"></span> Synced</span>
+            <span>Archive Status</span>
+            <span class="node-status-online">Sample Data</span>
           </div>
           <div class="node-name">North Quad Eco-Station #01</div>
           <div class="node-desc">Archive: Rolling Buffer</div>
@@ -47,13 +47,13 @@
             <span>North Quad Eco-Station #01</span>
           </div>
           <div class="ticker-text" id="hist-header-updated">
-            Historical Telemetry · Synced
+            DEMO / SAMPLE DATA · No live ThingSpeak sync
           </div>
         </div>
         <div class="header-right">
           <div class="hardware-pill">
-            <span class="pulse-dot"></span>
-            <span>ESP32 DevKit V1 • ONLINE</span>
+            <span class="pulse-dot" style="display: none;"></span>
+            <span>DEMO / SAMPLE DATA</span>
           </div>
           <div class="avatar-pill" title="System Operator">OP</div>
         </div>
@@ -71,7 +71,7 @@
             </div>
             <h1 class="hist-title">HISTORICAL ANALYSIS</h1>
             <p class="hist-desc">
-              Explore environmental patterns, microclimatic trends, and diurnal cycles across calibrated campus sensor records.
+              Explore environmental patterns, microclimatic trends, and diurnal cycles across campus sensor records.
             </p>
           </div>
           <!-- Right Controls: Time Range & Archive Status -->
@@ -87,7 +87,7 @@
             </div>
             <div class="hist-sync-line">
               <span class="dot-normal"></span>
-              <span id="hist-sync-status">Historical telemetry · Synced 2m ago</span>
+              <span id="hist-sync-status">DEMO / SAMPLE DATA · No live ThingSpeak sync</span>
             </div>
           </div>
         </section>
@@ -96,7 +96,7 @@
         <section class="param-switcher-card">
           <div class="param-switcher-header">
             <span class="param-switcher-title">SELECT ANALYSIS PARAMETER</span>
-            <span class="param-switcher-count">5 Calibrated Channels Active</span>
+            <span class="param-switcher-count" id="param-switcher-count">5 Monitored Channels</span>
           </div>
           <div class="param-selector-bar" id="param-selector-bar" role="tablist" aria-label="Analysis Parameter Selection">
             <!-- Parameter 1: Temperature (Default Active) -->
@@ -315,7 +315,7 @@
               <span id="stat-cur-val-unit" style="display: none;">°C</span>
             </div>
             <div class="hist-stat-footer" id="stat-cur-sub">
-              Last reading received 4s ago
+              Sample data (no live ThingSpeak timestamp)
             </div>
           </div>
         </section>

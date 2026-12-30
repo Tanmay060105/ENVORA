@@ -19,6 +19,11 @@
 
   var currentPeriod = '24H';
   var activeDiurnalParam = 'temperature';
+  var latestTelemetry = null;
+
+  function getShell() {
+    return (typeof window !== 'undefined' && window.EnvoraAppShell) ? window.EnvoraAppShell : null;
+  }
 
   var PARAM_CONFIG = {
     'temperature': {
@@ -97,11 +102,32 @@
     var dataLayer = (typeof window !== 'undefined' && window.EnvoraDataLayer) ? window.EnvoraDataLayer : null;
     var intelligence = (typeof window !== 'undefined' && window.EnvoraIntelligence) ? window.EnvoraIntelligence : null;
 
-    renderExecutiveSummary(dataLayer, intelligence);
-    renderReportMatrix(dataLayer);
-    renderDiurnalTrendGraph(dataLayer, activeDiurnalParam);
-    renderAlertSummary(intelligence);
-    renderPredictionSummary(dataLayer, intelligence);
+    if (dataLayer && typeof dataLayer.getLatestTelemetry === 'function') {
+      dataLayer.getLatestTelemetry().then(function (latest) {
+        latestTelemetry = latest;
+        var shell = getShell();
+        if (shell && typeof shell.updateStatusIndicators === 'function') {
+          shell.updateStatusIndicators(latest);
+        }
+        renderExecutiveSummary(dataLayer, intelligence);
+        renderReportMatrix(dataLayer);
+        renderDiurnalTrendGraph(dataLayer, activeDiurnalParam);
+        renderAlertSummary(intelligence);
+        renderPredictionSummary(dataLayer, intelligence);
+      }).catch(function () {
+        renderExecutiveSummary(dataLayer, intelligence);
+        renderReportMatrix(dataLayer);
+        renderDiurnalTrendGraph(dataLayer, activeDiurnalParam);
+        renderAlertSummary(intelligence);
+        renderPredictionSummary(dataLayer, intelligence);
+      });
+    } else {
+      renderExecutiveSummary(dataLayer, intelligence);
+      renderReportMatrix(dataLayer);
+      renderDiurnalTrendGraph(dataLayer, activeDiurnalParam);
+      renderAlertSummary(intelligence);
+      renderPredictionSummary(dataLayer, intelligence);
+    }
     bindReportControls();
   }
 
@@ -112,39 +138,52 @@
     var totalObsEl = document.getElementById('exec-total-obs');
     var tagEl = document.getElementById('exec-section-tag');
     var bannerWindowEl = document.getElementById('reports-meta-window');
+    var metaStatusEl = document.getElementById('reports-meta-status');
+    var execStatusBadge = document.getElementById('exec-status-badge');
+    var execStatusDesc = document.getElementById('exec-status-desc');
+    var headerTicker = document.getElementById('header-ticker-text');
+
+    var shell = getShell();
+    var isSample = shell ? shell.isSampleData(latestTelemetry) : (!latestTelemetry || latestTelemetry.isDemo || latestTelemetry.source !== 'THINGSPEAK');
+    var connKey = (latestTelemetry && latestTelemetry.connectivity) ? latestTelemetry.connectivity : 'DEMO';
+    var overallStatus = (latestTelemetry && (latestTelemetry.status === 'NORMAL' || latestTelemetry.status === 'WARNING')) ?
+      latestTelemetry.status : (isSample ? 'NORMAL' : 'UNAVAILABLE');
 
     var periodMap = {
       '24H': {
-        tag: '24-Hour Synced Window',
+        tag: isSample ? '24-Hour Sample Preview' : '24-Hour ThingSpeak Window',
         title: 'Past 24 Hours',
-        range: 'May 14, 14:30 – May 15, 14:30 EDT',
-        sampling: '30s Intervals',
-        obs: '2,880',
-        windowText: 'Telemetry Window: 24h Synchronized • Refreshed 2m ago (14:32 EDT)'
+        range: isSample ? 'Sample dataset (15 records)' : 'Rolling ThingSpeak feed',
+        sampling: isSample ? 'Sample fixture' : '15s poll min',
+        obs: isSample ? '15' : '96 max',
+        windowText: isSample ?
+          (latestTelemetry && latestTelemetry.source === 'DEMO_FALLBACK' ?
+            'DEMO / SAMPLE DATA · ThingSpeak UNAVAILABLE' : 'DEMO / SAMPLE DATA · No live ThingSpeak feed') :
+          ('ThingSpeak 24h Window · Connectivity: ' + connKey)
       },
       '7D': {
-        tag: '7-Day Synced Window',
+        tag: isSample ? '7-Day Sample Preview' : '7-Day ThingSpeak Window',
         title: 'Past 7 Days',
-        range: 'May 08, 14:30 – May 15, 14:30 EDT',
-        sampling: '5m Aggregation',
-        obs: '20,160',
-        windowText: 'Telemetry Window: 7d Aggregated • Refreshed 2m ago (14:32 EDT)'
+        range: isSample ? 'Sample dataset (15 records)' : 'Rolling ThingSpeak feed',
+        sampling: isSample ? 'Sample fixture' : 'ThingSpeak feed',
+        obs: isSample ? '15' : '672 max',
+        windowText: isSample ? 'DEMO / SAMPLE DATA · No live ThingSpeak feed' : ('ThingSpeak 7d Window · Connectivity: ' + connKey)
       },
       '30D': {
-        tag: '30-Day Synced Window',
+        tag: isSample ? '30-Day Sample Preview' : '30-Day ThingSpeak Window',
         title: 'Past 30 Days',
-        range: 'Apr 15, 14:30 – May 15, 14:30 EDT',
-        sampling: '15m Aggregation',
-        obs: '86,400',
-        windowText: 'Telemetry Window: 30d Archival • Refreshed 2m ago (14:32 EDT)'
+        range: isSample ? 'Sample dataset (15 records)' : 'Rolling ThingSpeak feed',
+        sampling: isSample ? 'Sample fixture' : 'ThingSpeak feed',
+        obs: isSample ? '15' : '2,880 max',
+        windowText: isSample ? 'DEMO / SAMPLE DATA · No live ThingSpeak feed' : ('ThingSpeak 30d Window · Connectivity: ' + connKey)
       },
       'Custom': {
         tag: 'Custom Query Window',
         title: 'Custom Evaluation Window',
-        range: 'Archival Query Selection',
-        sampling: 'Adaptive Intervals',
-        obs: '4,320',
-        windowText: 'Telemetry Window: Custom Range • Synchronized'
+        range: isSample ? 'Sample dataset preview' : 'ThingSpeak query selection',
+        sampling: isSample ? 'Sample fixture' : 'Adaptive intervals',
+        obs: isSample ? '15' : '--',
+        windowText: isSample ? 'DEMO / SAMPLE DATA · Custom preview' : ('ThingSpeak Custom Window · Connectivity: ' + connKey)
       }
     };
 
@@ -155,16 +194,27 @@
     if (totalObsEl) totalObsEl.textContent = pInfo.obs;
     if (tagEl) tagEl.textContent = pInfo.tag;
     if (bannerWindowEl) bannerWindowEl.textContent = pInfo.windowText;
+    if (headerTicker) {
+      headerTicker.textContent = isSample ? 'DEMO / SAMPLE DATA · Archival Report' : ('ThingSpeak Report · ' + connKey);
+    }
+    if (metaStatusEl) {
+      metaStatusEl.textContent = isSample ? (overallStatus + ' (SAMPLE)') : overallStatus;
+    }
+    if (execStatusBadge) {
+      var badgeCls = overallStatus === 'WARNING' ? 'warning' : 'nominal';
+      execStatusBadge.innerHTML = '<span class="reports-status-badge ' + badgeCls + '">' +
+        '<span class="reports-status-dot"></span> ' + (isSample ? (overallStatus + ' (SAMPLE)') : overallStatus) + '</span>';
+    }
+    if (execStatusDesc) {
+      execStatusDesc.textContent = isSample ? 'SAMPLE DATA preview' :
+        (overallStatus === 'WARNING' ? 'ESP32 reported WARNING' :
+          (overallStatus === 'NORMAL' ? 'ESP32 reported NORMAL' : 'Status unavailable'));
+    }
 
-    // Active & Resolved counts from intelligence
-    var activeEl = document.getElementById('exec-active-count');
-    var resolvedEl = document.getElementById('exec-resolved-count');
-    var alerts = (intelligence && intelligence.alertLog) ? intelligence.alertLog : null;
-    if (alerts && Array.isArray(alerts)) {
-      var activeCount = alerts.filter(function (a) { return a.status === 'ACTIVE'; }).length;
-      var resolvedCount = alerts.filter(function (a) { return a.status === 'RESOLVED'; }).length;
-      if (activeEl) activeEl.textContent = activeCount.toString();
-      if (resolvedEl) resolvedEl.textContent = resolvedCount.toString();
+    // Coverage readout honors missing data honestly
+    var coverageEl = document.getElementById('exec-data-coverage');
+    if (coverageEl) {
+      coverageEl.textContent = isSample ? 'SAMPLE' : (connKey === 'ONLINE' ? 'LIVE' : connKey);
     }
   }
 
@@ -191,7 +241,24 @@
         }
 
         var cfg = PARAM_CONFIG[p];
+        var shell = getShell();
+        var isSample = shell ? shell.isSampleData(latestTelemetry) : (!latestTelemetry || latestTelemetry.isDemo || latestTelemetry.source !== 'THINGSPEAK');
         if (vals.length === 0) {
+          if (!isSample) {
+            return {
+              param: p,
+              label: cfg.label,
+              sensor: cfg.sensor,
+              unit: cfg.unit,
+              current: 'UNAVAILABLE',
+              mean: 'UNAVAILABLE',
+              peak: 'UNAVAILABLE',
+              min: 'UNAVAILABLE',
+              range: '--',
+              trend: '--',
+              status: 'UNAVAILABLE'
+            };
+          }
           return {
             param: p,
             label: cfg.label,
@@ -224,10 +291,10 @@
           else if (diffRatio < -0.02) trend = 'Decreasing ↘';
         }
 
-        var isBreached = (p === 'temperature' && (current > 30 || current < 15)) ||
-                         (p === 'humidity' && (current > 80 || current < 25)) ||
-                         (p === 'gas_response' && current > 900) ||
-                         (p === 'noise' && current > 70);
+        // Use canonical intelligence evaluation so uncalibrated Sound RMS never emits false WARNING.
+        var intel = (typeof window !== 'undefined' && window.EnvoraIntelligence) ? window.EnvoraIntelligence : null;
+        var pState = intel ? intel.evaluateParameterState(p, current) :
+          ((p === 'temperature' && current > 32) || (p === 'gas_response' && current > 900) ? 'WARNING' : 'NORMAL');
 
         var formatVal = function (v) {
           return p === 'gas_response' ? Math.round(v) : v.toFixed(1);
@@ -244,7 +311,7 @@
           min: formatVal(min) + ' ' + cfg.unit,
           range: formatVal(min) + ' / ' + formatVal(max) + ' ' + cfg.unit,
           trend: trend,
-          status: isBreached ? 'WARNING' : 'NORMAL'
+          status: pState === 'CRITICAL' ? 'WARNING' : pState
         };
       }).catch(function () {
         var cfg = PARAM_CONFIG[p];
@@ -419,23 +486,56 @@
   }
 
   function renderAlertSummary(intelligence) {
-    var alerts = (intelligence && intelligence.alertLog) ? intelligence.alertLog : null;
-    if (!alerts || !Array.isArray(alerts)) return;
+    var shell = getShell();
+    var isSample = shell ? shell.isSampleData(latestTelemetry) : (!latestTelemetry || latestTelemetry.isDemo || latestTelemetry.source !== 'THINGSPEAK');
 
-    var total = alerts.length;
-    var warnings = alerts.filter(function (a) { return a.severity === 'WARNING'; }).length;
-    var critical = alerts.filter(function (a) { return a.severity === 'CRITICAL'; }).length;
-    var resolved = alerts.filter(function (a) { return a.status === 'RESOLVED'; }).length;
+    var activeCount = 0;
+    var warnings = 0;
+    var critical = 0;
+    var resolved = 0;
+    var total = 0;
+
+    if (isSample && intelligence && typeof intelligence.createAlertFSM === 'function') {
+      // Exact same consistent DEMO event set as alerts.js — all resolved against nominal 24.8°C state.
+      var fsm = intelligence.createAlertFSM();
+      var seedEvents = [
+        { paramKey: 'pressure', val: 978.2, time: '02:10 UTC', safeVal: 1013.2 },
+        { paramKey: 'humidity', val: 78.5, time: '04:12 UTC', safeVal: 61.0 },
+        { paramKey: 'gas_response', val: 980.0, time: '11:42 UTC', safeVal: 469.0 },
+        { paramKey: 'temperature', val: 33.5, time: '12:45 UTC', safeVal: 24.8 }
+      ];
+      seedEvents.forEach(function (e) {
+        fsm.processObservation(e.paramKey, e.val, e.time);
+        fsm.processObservation(e.paramKey, e.val, e.time);
+        fsm.processObservation(e.paramKey, e.safeVal, e.time);
+        fsm.processObservation(e.paramKey, e.safeVal, e.time);
+      });
+      var alerts = fsm.getAlerts();
+      total = alerts.length;
+      activeCount = alerts.filter(function (a) { return a.status === 'ACTIVE'; }).length;
+      warnings = alerts.filter(function (a) { return a.severity === 'WARNING'; }).length;
+      critical = alerts.filter(function (a) { return a.severity === 'CRITICAL'; }).length;
+      resolved = alerts.filter(function (a) { return a.status === 'RESOLVED'; }).length;
+    }
 
     var totalEl = document.getElementById('alert-stat-total');
     var warnEl = document.getElementById('alert-stat-warnings');
     var critEl = document.getElementById('alert-stat-critical');
     var resEl = document.getElementById('alert-stat-resolved');
+    var execActiveEl = document.getElementById('exec-active-count');
+    var execResolvedEl = document.getElementById('exec-resolved-count');
+    var execAlertsDesc = document.getElementById('exec-alerts-desc');
 
     if (totalEl) totalEl.textContent = total.toString();
     if (warnEl) warnEl.textContent = warnings.toString();
     if (critEl) critEl.textContent = critical.toString();
     if (resEl) resEl.textContent = resolved.toString();
+    if (execActiveEl) execActiveEl.textContent = activeCount.toString();
+    if (execResolvedEl) execResolvedEl.textContent = resolved.toString();
+    if (execAlertsDesc) {
+      execAlertsDesc.textContent = isSample ? 'Sample excursions resolved' :
+        (latestTelemetry && latestTelemetry.status === 'WARNING' ? 'ESP32 status WARNING' : 'See Alerts tab');
+    }
   }
 
   function renderPredictionSummary(dataLayer, intelligence) {

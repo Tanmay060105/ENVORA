@@ -13,14 +13,19 @@
   'use strict';
 
   var currentRange = '24H';
+  var latestTelemetry = null;
 
   /**
    * Formats a raw timestamp into human-readable time.
    */
   function formatTime(isoString) {
-    if (!isoString) return '--:--:--';
+    if (!isoString) return 'No timestamp';
     var d = new Date(isoString);
-    return isNaN(d.getTime()) ? '--:--:--' : d.toTimeString().split(' ')[0] + ' UTC';
+    return isNaN(d.getTime()) ? 'No timestamp' : d.toTimeString().split(' ')[0] + ' UTC';
+  }
+
+  function getShell() {
+    return (typeof window !== 'undefined' && window.EnvoraAppShell) ? window.EnvoraAppShell : null;
   }
 
   /**
@@ -38,16 +43,33 @@
   function renderLatestData(dataLayer) {
     dataLayer.getLatestTelemetry().then(function (data) {
       if (!data) return;
+      latestTelemetry = data;
+
+      var shell = getShell();
+      var isSample = shell ? shell.isSampleData(data) : (data.isDemo === true || data.source !== 'THINGSPEAK');
+      var connMeta = shell ? shell.getConnectivityMeta(data) : {
+        key: data.connectivity || 'UNAVAILABLE',
+        pillText: isSample ? 'DEMO / SAMPLE DATA' : ('ESP32 • ' + (data.connectivity || 'UNAVAILABLE')),
+        sidebarText: isSample ? 'Sample Data' : (data.connectivity || 'UNAVAILABLE'),
+        dotVisible: false,
+        color: isSample ? 'var(--color-state-warning)' : 'var(--color-text-muted)',
+        isRealOnline: false
+      };
+      var ageText = shell ? shell.formatAge(data.ageSec) : 'No ThingSpeak timestamp';
+
+      if (shell && typeof shell.updateStatusIndicators === 'function') {
+        shell.updateStatusIndicators(data);
+      }
 
       var intel = (typeof window !== 'undefined' && window.EnvoraIntelligence) ? window.EnvoraIntelligence : null;
       var evalRes = intel ? intel.evaluateEnvironmentalState(data) : {
-        overallState: data.status || 'NORMAL',
+        overallState: data.status || 'UNKNOWN',
         dataAvailability: 'COMPLETE',
         activeCount: 5,
-        summaryText: 'Campus environmental conditions across North Quad are currently within nominal baseline parameters with balanced atmospheric pressure and quiet acoustic levels.'
+        summaryText: 'Campus environmental telemetry status unavailable.'
       };
 
-      // 1. Ambient State Banner
+      // 1. Ambient State Banner (preserves ESP32-authoritative NORMAL / WARNING status)
       var statusEl = document.getElementById('ambient-state-title');
       var statusDescEl = document.getElementById('ambient-state-desc');
       var badgeEl = document.getElementById('ambient-state-badge');
@@ -56,52 +78,111 @@
       }
       if (badgeEl) {
         badgeEl.className = 'hero-state-badge badge-' + evalRes.overallState.toLowerCase();
-        badgeEl.textContent = evalRes.overallState === 'NORMAL' ? 'Baseline Stable' : (evalRes.overallState === 'WARNING' ? 'Advisory Notice' : 'Critical Breach');
+        if (isSample) {
+          badgeEl.textContent = 'SAMPLE DATA · ' + evalRes.overallState;
+        } else {
+          badgeEl.textContent = evalRes.overallState === 'NORMAL' ? 'Baseline Stable' :
+            (evalRes.overallState === 'WARNING' ? 'ESP32 Warning' : 'Critical Breach');
+        }
       }
       if (statusDescEl) {
-        statusDescEl.textContent = evalRes.summaryText;
+        statusDescEl.textContent = isSample ?
+          ('DEMO / SAMPLE DATA: ' + evalRes.summaryText) :
+          evalRes.summaryText;
       }
 
       var lastUpdatedEl = document.getElementById('hero-last-updated');
-      if (lastUpdatedEl) lastUpdatedEl.textContent = 'Synchronized · ' + formatTime(data.timestamp);
+      if (lastUpdatedEl) {
+        if (data.source === 'DEMO_FALLBACK') {
+          lastUpdatedEl.textContent = 'DEMO / SAMPLE DATA · ThingSpeak UNAVAILABLE';
+        } else if (isSample) {
+          lastUpdatedEl.textContent = 'DEMO / SAMPLE DATA · No live ThingSpeak sync';
+        } else {
+          lastUpdatedEl.textContent = 'ThingSpeak · ' + (data.timestamp ? (formatTime(data.timestamp) + ' (' + ageText + ')') : 'UNAVAILABLE');
+        }
+      }
 
       var lastUpdatedPanelEl = document.getElementById('hero-last-updated-panel');
-      if (lastUpdatedPanelEl) lastUpdatedPanelEl.textContent = formatTime(data.timestamp) + ' · 4s ago';
+      if (lastUpdatedPanelEl) {
+        lastUpdatedPanelEl.textContent = isSample ?
+          'Sample Data (no ThingSpeak timestamp)' :
+          (data.timestamp ? (formatTime(data.timestamp) + ' · ' + ageText) : 'UNAVAILABLE');
+      }
+
+      var freshnessEl = document.getElementById('hero-freshness');
+      if (freshnessEl) {
+        freshnessEl.textContent = connMeta.isRealOnline ? 'LIVE ThingSpeak Feed' : connMeta.pillText;
+        freshnessEl.style.color = connMeta.color;
+      }
+
+      var heroNodeStatusEl = document.getElementById('hero-node-status');
+      if (heroNodeStatusEl) {
+        heroNodeStatusEl.textContent = 'ESP32 DevKit V1 • ' + connMeta.key;
+      }
 
       var dataAvailEl = document.getElementById('hero-data-avail');
       if (dataAvailEl) {
-        dataAvailEl.textContent = evalRes.dataAvailability === 'DEGRADED' ?
-          'DEGRADED (' + evalRes.activeCount + '/5 Active)' : 'COMPLETE (5/5 Active)';
-        dataAvailEl.style.color = evalRes.dataAvailability === 'DEGRADED' ? 'var(--color-state-warning)' : 'var(--color-state-normal)';
-        dataAvailEl.title = evalRes.dataAvailability === 'DEGRADED' ?
-          'Data availability degraded: ' + evalRes.activeCount + ' of 5 sensor channels online.' :
-          'All 5 sensor channels transmitting nominally.';
+        if (isSample) {
+          dataAvailEl.textContent = 'SAMPLE (' + evalRes.activeCount + '/5 channels)';
+          dataAvailEl.style.color = 'var(--color-state-warning)';
+          dataAvailEl.title = 'Displaying deterministic DEMO sample values. No live hardware feed active.';
+        } else {
+          dataAvailEl.textContent = evalRes.dataAvailability === 'DEGRADED' ?
+            'DEGRADED (' + evalRes.activeCount + '/5 Available)' : 'COMPLETE (5/5 Available)';
+          dataAvailEl.style.color = evalRes.dataAvailability === 'DEGRADED' ? 'var(--color-state-warning)' : 'var(--color-state-normal)';
+          dataAvailEl.title = evalRes.dataAvailability === 'DEGRADED' ?
+            'Data availability degraded: ' + evalRes.activeCount + ' of 5 ThingSpeak fields available.' :
+            'All 5 ThingSpeak fields received.';
+        }
       }
 
-      // 2. Exact Five Environmental Parameters
+      // 2. Exact Five Environmental Parameters (null-safe; never fabricate 0)
       updateCard('temp-val', data.temperature !== undefined && data.temperature !== null ? data.temperature.toFixed(1) : 'UNAVAILABLE');
       updateCard('humidity-val', data.humidity !== undefined && data.humidity !== null ? data.humidity.toFixed(1) : 'UNAVAILABLE');
       updateCard('pressure-val', data.pressure !== undefined && data.pressure !== null ? data.pressure.toFixed(1) : 'UNAVAILABLE');
       updateCard('gas-val', data.gas_response !== undefined && data.gas_response !== null ? Math.round(data.gas_response) : 'UNAVAILABLE');
       updateCard('noise-val', data.noise !== undefined && data.noise !== null ? data.noise.toFixed(1) : 'UNAVAILABLE');
 
-      // 3. System Signals & Device Status
-      updateCard('signal-active-sensors', evalRes.activeCount + ' / 5 Online');
-      updateCard('signal-datapoints', '8,640 records (Est. Rolling Buffer)');
-      updateCard('device-active-count', evalRes.activeCount + '/5 Sensors Active');
-      updateCard('device-last-tx', 'Last transmission: ' + formatTime(data.timestamp));
+      // 3. System Signals & Device Status (never claim real connectivity in DEMO/fallback)
+      updateCard('signals-source-badge', isSample ? 'DEMO' : connMeta.key);
+      updateCard('signal-ingestion', data.source === 'DEMO_FALLBACK' ? 'ThingSpeak UNAVAILABLE' :
+        (isSample ? 'DEMO (No live feed)' : (data.timestamp ? ageText + ' (' + connMeta.key + ')' : 'UNAVAILABLE')));
+      updateCard('signal-active-sensors', isSample ? (evalRes.activeCount + ' / 5 Sample') : (evalRes.activeCount + ' / 5 ' + connMeta.key));
+      var activeWrap = document.getElementById('signal-active-wrap');
+      if (activeWrap) activeWrap.style.color = connMeta.color;
+      var activeDot = document.getElementById('signal-active-dot');
+      if (activeDot) activeDot.style.display = connMeta.dotVisible ? '' : 'none';
+      updateCard('signal-datapoints', isSample ? '15 sample records (DEMO)' : 'ThingSpeak Channel Buffer');
 
-      // 4. Daily Environmental Summary
-      updateCard('summary-avg-temp', (data.temperature !== undefined && data.temperature !== null ? data.temperature.toFixed(1) : '24.8') + ' °C');
-      updateCard('summary-avg-humidity', (data.humidity !== undefined && data.humidity !== null ? data.humidity.toFixed(1) : '61.0') + ' %');
-      updateCard('summary-avg-pressure', (data.pressure !== undefined && data.pressure !== null ? data.pressure.toFixed(1) : '1013.2') + ' hPa');
-      updateCard('summary-avg-sound', (data.noise !== undefined && data.noise !== null ? data.noise.toFixed(1) : '48.0') + ' rel RMS');
-      updateCard('summary-avg-gas', (data.gas_response !== undefined && data.gas_response !== null ? Math.round(data.gas_response) : '469') + ' raw');
+      var deviceBadge = document.getElementById('device-badge');
+      if (deviceBadge) {
+        deviceBadge.textContent = connMeta.isRealOnline ? 'Connected' : connMeta.sidebarText;
+        deviceBadge.style.color = connMeta.color;
+      }
+      updateCard('device-banner-name', 'ESP32 DevKit V1 • ' + connMeta.key);
+      updateCard('device-active-count', isSample ? (evalRes.activeCount + '/5 Sample Channels') : (evalRes.activeCount + '/5 Fields Available'));
+      updateCard('device-last-tx', isSample ?
+        (data.source === 'DEMO_FALLBACK' ? 'ThingSpeak error: ' + (data.error || 'Unavailable') : 'Last ThingSpeak upload: None (DEMO)') :
+        ('Last transmission: ' + (data.timestamp ? (formatTime(data.timestamp) + ' (' + ageText + ')') : 'UNAVAILABLE')));
+
+      // 4. Daily Environmental Summary (strictly null-safe)
+      updateCard('summary-avg-temp', (data.temperature !== undefined && data.temperature !== null ? data.temperature.toFixed(1) + ' °C' : 'UNAVAILABLE'));
+      updateCard('summary-avg-humidity', (data.humidity !== undefined && data.humidity !== null ? data.humidity.toFixed(1) + ' %' : 'UNAVAILABLE'));
+      updateCard('summary-avg-pressure', (data.pressure !== undefined && data.pressure !== null ? data.pressure.toFixed(1) + ' hPa' : 'UNAVAILABLE'));
+      updateCard('summary-avg-sound', (data.noise !== undefined && data.noise !== null ? data.noise.toFixed(1) + ' rel RMS' : 'UNAVAILABLE'));
+      updateCard('summary-avg-gas', (data.gas_response !== undefined && data.gas_response !== null ? Math.round(data.gas_response) + ' raw' : 'UNAVAILABLE'));
       updateCard('summary-avg-state', evalRes.overallState);
 
       var stateNoteEl = document.getElementById('summary-avg-state-note');
       if (stateNoteEl) {
-        stateNoteEl.textContent = evalRes.overallState === 'NORMAL' ? 'Baseline Equilibrium' : (evalRes.overallState === 'WARNING' ? 'Advisory Active' : 'Critical Threshold Exceeded');
+        stateNoteEl.textContent = isSample ? 'SAMPLE DATA' :
+          (evalRes.overallState === 'NORMAL' ? 'ESP32 Reported NORMAL' :
+            (evalRes.overallState === 'WARNING' ? 'ESP32 Reported WARNING' : 'Unavailable'));
+      }
+
+      var logsLabel = document.getElementById('field-logs-source-label');
+      if (logsLabel) {
+        logsLabel.textContent = isSample ? 'Sample Data' : ('ThingSpeak · ' + connMeta.key);
       }
     }).catch(function (err) {
       showErrorState(err);
@@ -135,7 +216,7 @@
         var x = idx * stepX;
         var normalizedY = (item.value - minVal) / (maxVal - minVal || 1);
         var y = 240 - (normalizedY * 175);
-        return { x: x, y: y, val: Math.round(item.value), time: formatTime(item.timestamp) };
+        return { x: x, y: y, val: Math.round(item.value), time: formatTime(item.timestamp), status: item.status || null };
       });
 
       // Primary organic bezier path
@@ -217,12 +298,12 @@
       tooltip.style.top = isHover ? '1.75rem' : '2rem';
       tooltip.innerHTML = '<div class="flow-tooltip-header">' +
         '<span class="flow-tooltip-time">' + p.time + '</span>' +
-        '<span class="flow-tooltip-station">North Quad Eco-Station #01</span>' +
+        '<span class="flow-tooltip-station">' + ((latestTelemetry && latestTelemetry.source === 'THINGSPEAK') ? 'ThingSpeak Feed' : 'DEMO / SAMPLE DATA') + '</span>' +
         '</div>' +
         '<div class="flow-tooltip-body">' +
         '<span class="flow-tooltip-reading">MQ-135 Gas: ' + p.val + ' raw</span>' +
         '<span class="text-muted">•</span>' +
-        '<span class="flow-tooltip-status">Normal</span>' +
+        '<span class="flow-tooltip-status">' + (p.status || 'NORMAL') + '</span>' +
         '</div>';
     }
 

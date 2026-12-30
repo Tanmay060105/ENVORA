@@ -29,8 +29,8 @@
       <div class="app-sidebar-bottom">
         <div class="station-node-card">
           <div class="node-header">
-            <span>Active Station</span>
-            <span class="node-status-online"><span class="pulse-dot"></span> Online</span>
+            <span>Station Status</span>
+            <span class="node-status-online">Sample Data</span>
           </div>
           <div class="node-name">North Quad Eco-Station #01</div>
           <div class="node-desc">ESP32 DevKit V1 • Telemetry v2.4.1</div>
@@ -47,13 +47,13 @@
             <span>North Quad Eco-Station #01</span>
           </div>
           <div class="ticker-text" id="hero-last-updated">
-            Synchronized · 4s ago
+            DEMO / SAMPLE DATA · No live ThingSpeak sync
           </div>
         </div>
         <div class="header-right">
           <div class="hardware-pill">
-            <span class="pulse-dot"></span>
-            <span>ESP32 • ONLINE</span>
+            <span class="pulse-dot" style="display: none;"></span>
+            <span>DEMO / SAMPLE DATA</span>
           </div>
           <div class="avatar-pill" title="System Operator">OP</div>
         </div>
@@ -84,19 +84,17 @@
           <div class="hero-meta-panel">
             <div class="hero-meta-row">
               <span class="hero-meta-key">Last Updated</span>
-              <span class="hero-meta-val" id="hero-last-updated-panel">14:32:08 UTC · 4s ago</span>
+              <span class="hero-meta-val" id="hero-last-updated-panel">Sample Data (no ThingSpeak timestamp)</span>
             </div>
             <div class="hero-meta-divider"></div>
             <div class="hero-meta-row">
-              <span class="hero-meta-key">Freshness Flow</span>
-              <span class="hero-meta-val hero-meta-flow" id="hero-freshness">
-                <span class="pulse-dot"></span> 100% Active Stream
-              </span>
+              <span class="hero-meta-key">Data Source</span>
+              <span class="hero-meta-val hero-meta-flow" id="hero-freshness">DEMO / SAMPLE DATA</span>
             </div>
             <div class="hero-meta-divider"></div>
             <div class="hero-meta-row">
               <span class="hero-meta-key">Hardware Node</span>
-              <span class="hero-meta-val">ESP32 DevKit V1 • ONLINE</span>
+              <span class="hero-meta-val" id="hero-node-status">ESP32 DevKit V1 • DEMO</span>
             </div>
             <div class="hero-meta-divider"></div>
             <div class="hero-meta-row">
@@ -105,8 +103,8 @@
             </div>
             <div class="hero-meta-divider"></div>
             <div class="hero-meta-row">
-              <span class="hero-meta-key">Telemetry Stream</span>
-              <span class="hero-meta-val" id="hero-data-avail" style="color: var(--color-state-normal);">COMPLETE (5/5 Active)</span>
+              <span class="hero-meta-key">Telemetry Channels</span>
+              <span class="hero-meta-val" id="hero-data-avail" style="color: var(--color-state-warning);">SAMPLE (5/5 channels)</span>
             </div>
           </div>
         </section>
@@ -281,23 +279,23 @@
                   <span class="material-symbols-outlined submodule-icon">hub</span>
                   <h3 class="submodule-title">System Signals</h3>
                 </div>
-                <span class="badge-fidelity">High Fidelity</span>
+                <span class="badge-fidelity" id="signals-source-badge">DEMO</span>
               </div>
               <div class="signals-list">
                 <div class="signals-item">
-                  <span class="signals-label">Latest Ingestion</span>
-                  <span class="signals-val" id="signal-ingestion">1.2s avg (Nominal)</span>
+                  <span class="signals-label">ThingSpeak Feed</span>
+                  <span class="signals-val" id="signal-ingestion">DEMO (No live feed)</span>
                 </div>
                 <div class="signals-item">
-                  <span class="signals-label">Active Sensors</span>
-                  <span class="signals-val signals-val-online">
-                    <span class="pulse-dot"></span>
-                    <span id="signal-active-sensors">5 / 5 Online</span>
+                  <span class="signals-label">Channel Status</span>
+                  <span class="signals-val signals-val-online" id="signal-active-wrap">
+                    <span class="pulse-dot" id="signal-active-dot" style="display: none;"></span>
+                    <span id="signal-active-sensors">5 / 5 Sample</span>
                   </span>
                 </div>
                 <div class="signals-item">
-                  <span class="signals-label">Data Points (24h Buffer)</span>
-                  <span class="signals-val" id="signal-datapoints">8,640 records (Est. Rolling Buffer)</span>
+                  <span class="signals-label">Data Points (Buffer)</span>
+                  <span class="signals-val" id="signal-datapoints">15 sample records (DEMO)</span>
                 </div>
                 <div class="signals-item">
                   <span class="signals-label">Hardware Node</span>
@@ -313,21 +311,21 @@
                   <span class="material-symbols-outlined submodule-icon">memory</span>
                   <h3 class="submodule-title">Device Status</h3>
                 </div>
-                <span class="badge-connected">
-                  <span class="pulse-dot"></span> Connected
+                <span class="badge-connected" id="device-badge">
+                  <span class="pulse-dot" id="device-badge-dot" style="display: none;"></span> Sample Data
                 </span>
               </div>
               <div class="device-banner">
                 <div class="device-banner-left">
                   <span class="material-symbols-outlined device-banner-icon">router</span>
                   <div>
-                    <div class="device-banner-name">ESP32 DevKit V1 • ONLINE</div>
+                    <div class="device-banner-name" id="device-banner-name">ESP32 DevKit V1 • DEMO</div>
                     <div class="device-banner-hub">Station Node #01 · Campus Living Lab</div>
                   </div>
                 </div>
                 <div class="device-banner-right">
-                  <span class="device-banner-active" id="device-active-count">5/5 Sensors Active</span>
-                  <span class="device-banner-tx" id="device-last-tx">Last transmission: 4s ago</span>
+                  <span class="device-banner-active" id="device-active-count">5/5 Sample Channels</span>
+                  <span class="device-banner-tx" id="device-last-tx">Last ThingSpeak upload: None (DEMO)</span>
                 </div>
               </div>
               <div class="device-specs-grid">
@@ -352,41 +350,41 @@
                   <span class="material-symbols-outlined submodule-icon">notifications_none</span>
                   <h3 class="submodule-title">Recent Field Logs &amp; Alerts</h3>
                 </div>
-                <span class="font-telemetry text-xs text-muted">Live Filter</span>
+                <span class="font-telemetry text-xs text-muted" id="field-logs-source-label">Sample Data</span>
               </div>
-              <div class="field-logs-list">
+              <div class="field-logs-list" id="field-logs-list">
                 <!-- Log 1 -->
                 <div class="field-log-item">
                   <div class="field-log-main">
                     <span class="field-log-badge badge-log-normal">NORMAL</span>
                     <div class="field-log-details">
-                      <span class="field-log-msg">Temperature stabilized within optimal seasonal baseline (24.8°C).</span>
-                      <span class="field-log-sub">Canopy microclimate equilibrium verified</span>
+                      <span class="field-log-msg">Sample temperature within nominal baseline (24.8°C).</span>
+                      <span class="field-log-sub">SAMPLE DATA · Illustrative campus observation</span>
                     </div>
                   </div>
-                  <span class="field-log-time">14:15</span>
+                  <span class="field-log-time">SAMPLE</span>
                 </div>
                 <!-- Log 2 -->
                 <div class="field-log-item">
                   <div class="field-log-main">
-                    <span class="field-log-badge badge-log-warning">WARNING</span>
+                    <span class="field-log-badge badge-log-normal">NORMAL</span>
                     <div class="field-log-details">
-                      <span class="field-log-msg">Atmospheric pressure transient variation (1004.8 hPa).</span>
-                      <span class="field-log-sub">Barometric variation detected across Quad barometer</span>
+                      <span class="field-log-msg">Sample barometric pressure nominal (1013.2 hPa).</span>
+                      <span class="field-log-sub">SAMPLE DATA · Within 990–1025 hPa reference band</span>
                     </div>
                   </div>
-                  <span class="field-log-time">12:40</span>
+                  <span class="field-log-time">SAMPLE</span>
                 </div>
                 <!-- Log 3 -->
                 <div class="field-log-item">
                   <div class="field-log-main">
                     <span class="field-log-badge badge-log-normal">NORMAL</span>
                     <div class="field-log-details">
-                      <span class="field-log-msg">Air quality restored to baseline (MQ-135 reading 452).</span>
-                      <span class="field-log-sub">Dissipation complete; no secondary pollutants detected</span>
+                      <span class="field-log-msg">Sample MQ-135 response within baseline (469 raw ADC).</span>
+                      <span class="field-log-sub">SAMPLE DATA · Uncalibrated raw sensor response</span>
                     </div>
                   </div>
-                  <span class="field-log-time">11:05</span>
+                  <span class="field-log-time">SAMPLE</span>
                 </div>
               </div>
             </div>

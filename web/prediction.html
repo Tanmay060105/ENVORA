@@ -27,8 +27,8 @@
       <div class="app-sidebar-bottom">
         <div class="station-node-card">
           <div class="node-header">
-            <span>Prediction Pipeline</span>
-            <span class="node-status-online"><span class="pulse-dot"></span> Active</span>
+            <span>Prediction Status</span>
+            <span class="node-status-online">Sample Data</span>
           </div>
           <div class="node-name">MQ-135 OLS Trend</div>
           <div class="node-desc">Explainable Linear Regression</div>
@@ -46,8 +46,8 @@
         </div>
         <div class="header-right">
           <div class="hardware-pill">
-            <span class="pulse-dot"></span>
-            <span>ESP32 • ONLINE</span>
+            <span class="pulse-dot" style="display: none;"></span>
+            <span>DEMO / SAMPLE DATA</span>
           </div>
           <div class="avatar-pill" title="System Operator">OP</div>
         </div>
@@ -375,8 +375,8 @@
             </div>
 
             <div class="pred-spec-footer">
-              <span class="font-telemetry">Operational Mode: Real-time Telemetry</span>
-              <span class="badge badge-normal">Active</span>
+              <span class="font-telemetry" id="pred-op-mode">Operational Mode: DEMO / SAMPLE DATA</span>
+              <span class="badge badge-warning" id="pred-op-badge">SAMPLE</span>
             </div>
           </div>
         </section>

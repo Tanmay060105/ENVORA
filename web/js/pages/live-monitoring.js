@@ -108,50 +108,125 @@
       updateParamCard('gas_response', data.gas_response);
       updateParamCard('noise', data.noise);
 
-      // Update Sensor Status Table
+      // Update Sensor Status Table values & honest status badges
       updateElem('table-temp-val', PARAM_CONFIGS.temperature.format(data.temperature));
       updateElem('table-humidity-val', PARAM_CONFIGS.humidity.format(data.humidity));
       updateElem('table-pressure-val', PARAM_CONFIGS.pressure.format(data.pressure));
       updateElem('table-gas-val', PARAM_CONFIGS.gas_response.format(data.gas_response));
       updateElem('table-noise-val', PARAM_CONFIGS.noise.format(data.noise));
 
-      // Header timestamp and stream indicators
+      var shell = (typeof window !== 'undefined' && window.EnvoraAppShell) ? window.EnvoraAppShell : null;
+      var isSample = shell ? shell.isSampleData(data) : (data.isDemo === true || data.source !== 'THINGSPEAK');
+      var connMeta = shell ? shell.getConnectivityMeta(data) : {
+        key: data.connectivity || 'UNAVAILABLE',
+        pillText: isSample ? 'DEMO / SAMPLE DATA' : ('ESP32 • ' + (data.connectivity || 'UNAVAILABLE')),
+        sidebarText: isSample ? 'Sample Data' : (data.connectivity || 'UNAVAILABLE'),
+        dotVisible: false,
+        color: isSample ? 'var(--color-state-warning)' : 'var(--color-text-muted)',
+        isRealOnline: false
+      };
+      var ageText = shell ? shell.formatAge(data.ageSec) : 'No ThingSpeak timestamp';
+
+      if (shell && typeof shell.updateStatusIndicators === 'function') {
+        shell.updateStatusIndicators(data);
+      }
+
+      var statusBadgeFor = function (val) {
+        if (val === null || val === undefined) return 'UNAVAILABLE';
+        if (isSample) return 'SAMPLE';
+        return connMeta.isRealOnline ? 'ACTIVE' : connMeta.key;
+      };
+      var setRowBadge = function (id, val) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var label = statusBadgeFor(val);
+        var showGreen = (!isSample && connMeta.isRealOnline && val !== null && val !== undefined);
+        el.innerHTML = (showGreen ? '<span class="badge-dot-green"></span> ' : '') + label;
+        el.style.color = showGreen ? '' : (val === null || val === undefined ? 'var(--color-text-muted)' : connMeta.color);
+      };
+      setRowBadge('table-temp-status', data.temperature);
+      setRowBadge('table-humidity-status', data.humidity);
+      setRowBadge('table-pressure-status', data.pressure);
+      setRowBadge('table-gas-status', data.gas_response);
+      setRowBadge('table-noise-status', data.noise);
+
+      // Header timestamp, latency cells & stream indicators
       var streamTimestamp = document.getElementById('stream-timestamp');
       if (streamTimestamp) {
-        var d = new Date(data.timestamp || Date.now());
-        var timeStr = d.toTimeString().split(' ')[0] + ' UTC';
-        streamTimestamp.textContent = 'Live Stream Connected · ' + timeStr + ' (Synced)';
+        if (data.source === 'DEMO_FALLBACK') {
+          streamTimestamp.textContent = 'DEMO / SAMPLE DATA · ThingSpeak UNAVAILABLE';
+        } else if (isSample) {
+          streamTimestamp.textContent = 'DEMO / SAMPLE DATA · No live ThingSpeak stream';
+        } else if (data.timestamp) {
+          var d = new Date(data.timestamp);
+          var timeStr = isNaN(d.getTime()) ? 'Invalid' : d.toTimeString().split(' ')[0] + ' UTC';
+          streamTimestamp.textContent = 'ThingSpeak ' + connMeta.key + ' · ' + timeStr + ' (' + ageText + ')';
+        } else {
+          streamTimestamp.textContent = 'ThingSpeak UNAVAILABLE · Missing created_at';
+        }
       }
+
+      var liveBadgePulse = document.getElementById('live-badge-pulse');
+      if (liveBadgePulse) liveBadgePulse.style.display = connMeta.dotVisible ? '' : 'none';
+      updateElem('live-badge-text', isSample ? 'SAMPLE' : connMeta.key);
+      updateElem('live-node-pill', 'ESP32 DevKit V1 • ' + connMeta.key);
 
       var txFreshness = document.getElementById('live-tx-freshness');
       if (txFreshness) {
-        txFreshness.textContent = '3s ago';
+        txFreshness.textContent = isSample ? 'No live timestamp' : ageText;
       }
 
-      // Assess overall environmental severity if intelligence module is present
+      var latLabel = isSample ? 'Sample' : ageText;
+      updateElem('live-temp-latency', data.temperature !== null && data.temperature !== undefined ? latLabel : 'N/A');
+      updateElem('live-humidity-latency', data.humidity !== null && data.humidity !== undefined ? latLabel : 'N/A');
+      updateElem('live-pressure-latency', data.pressure !== null && data.pressure !== undefined ? latLabel : 'N/A');
+      updateElem('live-gas-latency', data.gas_response !== null && data.gas_response !== undefined ? latLabel : 'N/A');
+      updateElem('live-noise-latency', data.noise !== null && data.noise !== undefined ? latLabel : 'N/A');
+
+      var availableCount = ['temperature', 'humidity', 'pressure', 'gas_response', 'noise'].filter(function (k) {
+        return data[k] !== null && data[k] !== undefined;
+      }).length;
+      updateElem('live-sensor-count-pill', isSample ? (availableCount + ' / 5 Sample Channels') : (availableCount + ' / 5 Fields Available'));
+      updateElem('station-channel-count', isSample ? (availableCount + ' / 5 Sample') : (availableCount + ' / 5 ' + connMeta.key));
+      updateElem('station-transmission-val', isSample ? 'No live ThingSpeak timestamp' : (data.timestamp ? ageText : 'UNAVAILABLE'));
+      updateElem('station-ingestion-val', data.source === 'DEMO_FALLBACK' ? 'DEMO / ThingSpeak UNAVAILABLE' :
+        (isSample ? 'DEMO / SAMPLE DATA' : ('ThingSpeak · ' + connMeta.key)));
+      updateElem('live-sync-label', isSample ?
+        'ThingSpeak polling: DEMO mode (no live ESP32 stream)' :
+        ('ThingSpeak polling: 15s interval (' + connMeta.key + ')'));
+      updateElem('station-status-text', connMeta.key);
+      var stDot = document.getElementById('station-status-dot');
+      if (stDot) stDot.style.display = connMeta.dotVisible ? '' : 'none';
+      var stBadge = document.getElementById('station-status-badge');
+      if (stBadge) stBadge.style.color = connMeta.color;
+
+      // Assess overall environmental severity using ESP32-authoritative evaluateEnvironmentalState
       var intelligence = (typeof window !== 'undefined' && window.EnvoraIntelligence) ? window.EnvoraIntelligence : null;
-      if (intelligence && typeof intelligence.assessOverallStation === 'function') {
-        var assessment = intelligence.assessOverallStation(data);
+      if (intelligence && typeof intelligence.evaluateEnvironmentalState === 'function') {
+        var assessment = intelligence.evaluateEnvironmentalState(data);
+        var state = assessment.overallState || 'UNKNOWN';
         var statusPill = document.getElementById('live-overall-status-pill');
         var statusText = document.getElementById('live-overall-status-text');
         var statusDot = document.getElementById('live-overall-status-dot');
         var stationAlertState = document.getElementById('station-alert-state-val');
 
-        if (statusPill && statusText && assessment) {
-          statusText.textContent = assessment.overall_severity;
-          statusPill.className = 'status-pill status-pill-' + assessment.overall_severity.toLowerCase();
+        if (statusPill && statusText) {
+          statusText.textContent = isSample ? (state + ' (SAMPLE)') : state;
+          statusPill.className = 'status-pill status-pill-' + state.toLowerCase();
           if (statusDot) {
-            statusDot.className = 'dot-' + assessment.overall_severity.toLowerCase();
+            statusDot.className = 'dot-' + state.toLowerCase();
           }
         }
 
-        if (stationAlertState && assessment) {
-          if (assessment.overall_severity === 'NORMAL') {
-            stationAlertState.textContent = 'NORMAL — Within diurnal campus baseline limits';
-          } else if (assessment.overall_severity === 'WARNING') {
-            stationAlertState.textContent = 'WARNING — Baseline drift detected';
+        if (stationAlertState) {
+          if (isSample) {
+            stationAlertState.textContent = state + ' — DEMO / SAMPLE DATA (not live hardware)';
+          } else if (state === 'NORMAL') {
+            stationAlertState.textContent = 'NORMAL — ESP32-reported via ThingSpeak';
+          } else if (state === 'WARNING') {
+            stationAlertState.textContent = 'WARNING — ESP32-reported via ThingSpeak';
           } else {
-            stationAlertState.textContent = 'CRITICAL — Environmental threshold exceeded';
+            stationAlertState.textContent = state + ' — Status unavailable';
           }
         }
       }
@@ -256,36 +331,44 @@
     updateElem('limit-lower-label', 'LOWER BOUND LIMIT ' + config.lower.toFixed(1) + config.unit);
     updateElem('limit-lower-num', config.lower.toFixed(1));
 
-    // Update Diagnostics Strip
-    var latestVal = (lastTelemetryData && lastTelemetryData[activeParam] !== undefined && lastTelemetryData[activeParam] !== null)
-      ? lastTelemetryData[activeParam]
-      : config.defaultPoints[config.defaultPoints.length - 1];
+    // Update Diagnostics Strip (never fabricate defaultPoints when live reading is null)
+    var hasLiveVal = lastTelemetryData && lastTelemetryData[activeParam] !== undefined && lastTelemetryData[activeParam] !== null;
+    var isSample = !lastTelemetryData || lastTelemetryData.isDemo === true || lastTelemetryData.source !== 'THINGSPEAK';
+    var latestVal = hasLiveVal ? lastTelemetryData[activeParam] :
+      (isSample ? config.defaultPoints[config.defaultPoints.length - 1] : null);
 
-    var prevVal = (config.defaultPoints.length > 1)
-      ? config.defaultPoints[config.defaultPoints.length - 2]
-      : latestVal;
+    var prevVal = (latestVal !== null && config.defaultPoints.length > 1) ?
+      (isSample ? config.defaultPoints[config.defaultPoints.length - 2] : null) : null;
 
-    var drift = latestVal - prevVal;
-    var driftPct = prevVal !== 0 ? ((drift / prevVal) * 100).toFixed(1) : '0.0';
-    var driftSign = drift >= 0 ? '+' : '';
-    var arrow = drift >= 0 ? '↑' : '↓';
-
-    updateElem('diag-current', config.format(latestVal));
-    updateElem('diag-prev', config.format(prevVal));
+    updateElem('diag-current', latestVal !== null ? config.format(latestVal) : 'UNAVAILABLE');
+    updateElem('diag-prev', prevVal !== null ? config.format(prevVal) : '--');
 
     var driftEl = document.getElementById('diag-drift');
     if (driftEl) {
-      driftEl.innerHTML = driftSign + drift.toFixed(1) + ' ' + config.unit + ' <span style="font-size: 11px; font-weight: normal; color: var(--color-text-muted);">(' + arrow + ' ' + Math.abs(driftPct) + '%)</span>';
+      if (latestVal !== null && prevVal !== null) {
+        var drift = latestVal - prevVal;
+        var driftPct = prevVal !== 0 ? ((drift / prevVal) * 100).toFixed(1) : '0.0';
+        var driftSign = drift >= 0 ? '+' : '';
+        var arrow = drift >= 0 ? '↑' : '↓';
+        driftEl.innerHTML = driftSign + drift.toFixed(1) + ' ' + config.unit + ' <span style="font-size: 11px; font-weight: normal; color: var(--color-text-muted);">(' + arrow + ' ' + Math.abs(driftPct) + '%)</span>';
+      } else {
+        driftEl.textContent = '--';
+      }
     }
 
-    var now = new Date();
-    var timeUTC = now.toTimeString().split(' ')[0] + ' UTC';
-    updateElem('diag-last', timeUTC);
+    var lastStr = 'No timestamp';
+    if (lastTelemetryData && lastTelemetryData.timestamp) {
+      var lt = new Date(lastTelemetryData.timestamp);
+      lastStr = isNaN(lt.getTime()) ? 'Invalid' : lt.toTimeString().split(' ')[0] + ' UTC';
+    } else if (!lastTelemetryData || lastTelemetryData.isDemo || lastTelemetryData.source !== 'THINGSPEAK') {
+      lastStr = 'DEMO (no ThingSpeak ts)';
+    }
+    updateElem('diag-last', lastStr);
 
     // Update pin tooltip defaults
     var inspectVal = document.getElementById('inspect-value');
     if (inspectVal) {
-      inspectVal.textContent = config.name.split(' ')[0] + ': ' + config.formatScalar(latestVal) + config.unit + ' (' + driftSign + drift.toFixed(2) + '°)';
+      inspectVal.textContent = config.name.split(' ')[0] + ': ' + config.formatScalar(latestVal) + ' ' + config.unit;
     }
   }
 

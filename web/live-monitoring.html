@@ -28,8 +28,8 @@
       <div class="app-sidebar-bottom">
         <div class="station-node-card">
           <div class="node-header">
-            <span>Telemetry Ingestion</span>
-            <span class="node-status-online"><span class="pulse-dot"></span> Streaming</span>
+            <span>Telemetry Status</span>
+            <span class="node-status-online">Sample Data</span>
           </div>
           <div class="node-name">North Quad Eco-Station #01</div>
           <div class="node-desc">ESP32 DevKit V1 • Telemetry v2.4.1</div>
@@ -47,16 +47,16 @@
             <span>North Quad Eco-Station #01</span>
           </div>
           <div class="ticker-text" id="stream-timestamp">
-            Live Stream Connected · Synced
+            DEMO / SAMPLE DATA · No live ThingSpeak stream
           </div>
         </div>
         <div class="header-right">
           <div class="hardware-pill">
-            <span class="relative-pulse-wrapper">
+            <span class="relative-pulse-wrapper" style="display: none;">
               <span class="pulse-ring"></span>
               <span class="pulse-core"></span>
             </span>
-            <span id="stream-status-pill">ESP32 DevKit V1 • ONLINE</span>
+            <span id="stream-status-pill">DEMO / SAMPLE DATA</span>
           </div>
           <div class="avatar-pill" title="System Operator">OP</div>
         </div>
@@ -80,20 +80,20 @@
           <!-- Right-Aligned Live Status Cluster -->
           <div class="live-status-cluster">
             <div class="status-cluster-pill">
-              <span class="relative-pulse-wrapper">
+              <span class="relative-pulse-wrapper" id="live-badge-pulse" style="display: none;">
                 <span class="pulse-ring"></span>
                 <span class="pulse-core"></span>
               </span>
-              <span class="cluster-pill-live">LIVE</span>
+              <span class="cluster-pill-live" id="live-badge-text">SAMPLE</span>
             </div>
             <div class="status-cluster-pill">
-              <span class="cluster-pill-node">ESP32 DevKit V1 • ONLINE</span>
+              <span class="cluster-pill-node" id="live-node-pill">ESP32 DevKit V1 • DEMO</span>
             </div>
             <div class="status-cluster-pill" id="live-tx-pill">
-              <span class="cluster-pill-tx">Tx: <span class="tx-highlight" id="live-tx-freshness">3s ago</span> (Nominal)</span>
+              <span class="cluster-pill-tx">Tx: <span class="tx-highlight" id="live-tx-freshness">No live timestamp</span></span>
             </div>
             <div class="status-cluster-pill pill-primary">
-              <span class="cluster-pill-count">5 / 5 Sensors Active</span>
+              <span class="cluster-pill-count" id="live-sensor-count-pill">5 / 5 Sample Channels</span>
             </div>
           </div>
         </section>
@@ -106,13 +106,13 @@
               <span id="live-overall-status-text">NORMAL</span>
             </span>
             <span class="status-strip-msg" id="live-status-strip-desc">
-              All monitored microclimate parameters are currently within expected ranges. Next automated ingestion cycle in <span class="countdown-highlight" id="live-next-cycle-countdown">27s</span>.
+              DEMO / SAMPLE DATA preview. Next ThingSpeak poll cycle in <span class="countdown-highlight" id="live-next-cycle-countdown">15s</span>.
             </span>
           </div>
           <div class="status-strip-right">
             <span class="sync-indicator">
               <span class="material-symbols-outlined text-[15px]">sync</span>
-              <span>Live telemetry sync: Continuous (30s window)</span>
+              <span id="live-sync-label">ThingSpeak polling: DEMO mode (no live ESP32 stream)</span>
             </span>
           </div>
         </section>
@@ -135,7 +135,7 @@
             <div class="live-param-subtext">Precision ±0.5°C · Ambient</div>
             <div class="live-param-footer">
               <span class="live-param-trend" id="live-temp-trend">↑ 0.1°C</span>
-              <span class="live-param-latency" id="live-temp-latency">3s ago</span>
+              <span class="live-param-latency" id="live-temp-latency">Sample</span>
             </div>
           </div>
 
@@ -155,7 +155,7 @@
             <div class="live-param-subtext">Precision ±3% RH · Hygrometer</div>
             <div class="live-param-footer">
               <span class="live-param-trend" id="live-humidity-trend">↓ 0.2%</span>
-              <span class="live-param-latency" id="live-humidity-latency">3s ago</span>
+              <span class="live-param-latency" id="live-humidity-latency">Sample</span>
             </div>
           </div>
 
@@ -175,7 +175,7 @@
             <div class="live-param-subtext">Precision ±1.0 hPa · Barometer</div>
             <div class="live-param-footer">
               <span class="live-param-trend" id="live-pressure-trend">≈ Stable</span>
-              <span class="live-param-latency" id="live-pressure-latency">3s ago</span>
+              <span class="live-param-latency" id="live-pressure-latency">Sample</span>
             </div>
           </div>
 
@@ -195,15 +195,15 @@
             <div class="live-param-subtext">12-bit Analog · Air Sensor</div>
             <div class="live-param-footer">
               <span class="live-param-trend" id="live-gas-trend">Ambient</span>
-              <span class="live-param-latency" id="live-gas-latency">3s ago</span>
+              <span class="live-param-latency" id="live-gas-latency">Sample</span>
             </div>
           </div>
 
-          <!-- Card 5: Noise SPL -->
-          <div class="live-param-card" data-param="noise" tabindex="0" role="button" aria-pressed="false" aria-label="Acoustic noise sound pressure level card">
+          <!-- Card 5: Sound RMS (Relative) -->
+          <div class="live-param-card" data-param="noise" tabindex="0" role="button" aria-pressed="false" aria-label="Relative sound RMS telemetry card">
             <div class="live-param-header">
               <div class="live-param-title-wrap">
-                <span class="live-param-name">NOISE SPL</span>
+                <span class="live-param-name">SOUND RMS</span>
                 <span class="live-param-source">INMP441</span>
               </div>
               <span class="param-status-dot"></span>
@@ -212,10 +212,10 @@
               <span class="live-param-scalar" id="live-noise-val">48.0</span>
               <span class="live-param-unit">rel RMS</span>
             </div>
-            <div class="live-param-subtext">I2S Audio Pipeline · MEMS Mic</div>
+            <div class="live-param-subtext">I2S Audio Pipeline · Uncalibrated</div>
             <div class="live-param-footer">
-              <span class="live-param-trend" id="live-noise-trend">Quiet Quad</span>
-              <span class="live-param-latency" id="live-noise-latency">3s ago</span>
+              <span class="live-param-trend" id="live-noise-trend">Relative Index</span>
+              <span class="live-param-latency" id="live-noise-latency">Sample</span>
             </div>
           </div>
         </section>
@@ -380,7 +380,7 @@
                   <span>5 Monitored Channels</span>
                 </span>
               </div>
-              <p class="lower-desc">Active environmental transducers and calibrated continuous microclimate parameters.</p>
+              <p class="lower-desc">Monitored environmental parameters (MQ-135 raw ADC; INMP441 relative Sound RMS).</p>
             </div>
 
             <!-- Sensor Status Table -->
@@ -400,8 +400,8 @@
                       <span class="cell-channel-sub">Ambient microclimate (BME280)</span>
                     </td>
                     <td>
-                      <span class="channel-active-badge">
-                        <span class="badge-dot-green"></span> ACTIVE
+                      <span class="channel-active-badge" id="table-temp-status">
+                        <span class="badge-dot-green"></span> SAMPLE
                       </span>
                     </td>
                     <td class="cell-value-bold" id="table-temp-val">24.8 °C</td>
@@ -412,8 +412,8 @@
                       <span class="cell-channel-sub">Atmospheric moisture (BME280)</span>
                     </td>
                     <td>
-                      <span class="channel-active-badge">
-                        <span class="badge-dot-green"></span> ACTIVE
+                      <span class="channel-active-badge" id="table-humidity-status">
+                        <span class="badge-dot-green"></span> SAMPLE
                       </span>
                     </td>
                     <td class="cell-value-bold" id="table-humidity-val">61.0 %</td>
@@ -424,8 +424,8 @@
                       <span class="cell-channel-sub">Barometric surface pressure (BME280)</span>
                     </td>
                     <td>
-                      <span class="channel-active-badge">
-                        <span class="badge-dot-green"></span> ACTIVE
+                      <span class="channel-active-badge" id="table-pressure-status">
+                        <span class="badge-dot-green"></span> SAMPLE
                       </span>
                     </td>
                     <td class="cell-value-bold" id="table-pressure-val">1013.2 hPa</td>
@@ -433,11 +433,11 @@
                   <tr>
                     <td>
                       <span class="cell-channel-name">MQ-135 Gas Sensor</span>
-                      <span class="cell-channel-sub">Air quality &amp; VOC index</span>
+                      <span class="cell-channel-sub">Raw analog gas response (uncalibrated)</span>
                     </td>
                     <td>
-                      <span class="channel-active-badge">
-                        <span class="badge-dot-green"></span> ACTIVE
+                      <span class="channel-active-badge" id="table-gas-status">
+                        <span class="badge-dot-green"></span> SAMPLE
                       </span>
                     </td>
                     <td class="cell-value-bold" id="table-gas-val">469 raw</td>
@@ -445,11 +445,11 @@
                   <tr>
                     <td>
                       <span class="cell-channel-name">Environmental Noise (INMP441)</span>
-                      <span class="cell-channel-sub">Acoustic sound level SPL</span>
+                      <span class="cell-channel-sub">Relative Sound RMS (uncalibrated)</span>
                     </td>
                     <td>
-                      <span class="channel-active-badge">
-                        <span class="badge-dot-green"></span> ACTIVE
+                      <span class="channel-active-badge" id="table-noise-status">
+                        <span class="badge-dot-green"></span> SAMPLE
                       </span>
                     </td>
                     <td class="cell-value-bold" id="table-noise-val">48.0 rel RMS</td>
@@ -461,7 +461,7 @@
             <!-- Quiet Summary Footer -->
             <div class="table-calm-footer">
               <span class="material-symbols-outlined text-[15px]" style="color: var(--color-state-normal);">check_circle</span>
-              <span>All 5 environmental sensors operating nominally with calibrated baseline drifts.</span>
+              <span>MQ-135 reports raw ADC response; INMP441 reports uncalibrated relative Sound RMS.</span>
             </div>
           </div>
 
@@ -473,12 +473,12 @@
                   <span class="material-symbols-outlined lower-icon">nature</span>
                   <h3 class="lower-title">Device &amp; Station Status</h3>
                 </div>
-                <span class="channel-active-badge">
-                  <span class="badge-dot-green"></span>
-                  <span>ONLINE</span>
+                <span class="channel-active-badge" id="station-status-badge">
+                  <span class="badge-dot-green" id="station-status-dot" style="display: none;"></span>
+                  <span id="station-status-text">DEMO</span>
                 </span>
               </div>
-              <p class="lower-desc">Deployment context and continuous telemetry operational status.</p>
+              <p class="lower-desc">Deployment context and ThingSpeak connectivity status.</p>
             </div>
 
             <!-- Status List -->
@@ -502,19 +502,19 @@
                 <span class="meta-label-group">
                   <span class="material-symbols-outlined meta-icon">sensors</span> Monitored Channels
                 </span>
-                <span class="meta-val-text val-green">5 / 5 Active</span>
+                <span class="meta-val-text" id="station-channel-count">5 / 5 Sample</span>
               </div>
               <div class="station-meta-row">
                 <span class="meta-label-group">
                   <span class="material-symbols-outlined meta-icon">schedule</span> Transmission
                 </span>
-                <span class="meta-val-text" id="station-transmission-val">a few seconds ago</span>
+                <span class="meta-val-text" id="station-transmission-val">No live ThingSpeak timestamp</span>
               </div>
               <div class="station-meta-row">
                 <span class="meta-label-group">
                   <span class="material-symbols-outlined meta-icon">stream</span> Data Ingestion
                 </span>
-                <span class="meta-val-text val-green">LIVE continuous stream</span>
+                <span class="meta-val-text" id="station-ingestion-val">DEMO / SAMPLE DATA</span>
               </div>
               <div class="station-meta-row" style="align-items: flex-start;">
                 <span class="meta-label-group">

@@ -19,6 +19,11 @@
   var activeParam = 'temperature';
   var activeWindow = '24H';
   var activeSampling = '15m'; // '15m' or '1h'
+  var latestTelemetry = null;
+
+  function getShell() {
+    return (typeof window !== 'undefined' && window.EnvoraAppShell) ? window.EnvoraAppShell : null;
+  }
 
   var PARAM_META = {
     'temperature': {
@@ -85,7 +90,34 @@
     bindParamSwitcher(dataLayer);
     bindRangeSelector(dataLayer);
     bindSamplingToggle(dataLayer);
-    renderAnalysis(dataLayer);
+    dataLayer.getLatestTelemetry().then(function (latest) {
+      latestTelemetry = latest;
+      var shell = getShell();
+      var isSample = shell ? shell.isSampleData(latest) : (!latest || latest.isDemo || latest.source !== 'THINGSPEAK');
+      var connMeta = shell ? shell.getConnectivityMeta(latest) : { key: 'DEMO', pillText: 'DEMO / SAMPLE DATA', color: 'var(--color-state-warning)' };
+      if (shell && typeof shell.updateStatusIndicators === 'function') {
+        shell.updateStatusIndicators(latest);
+      }
+      var headerUpd = document.getElementById('hist-header-updated');
+      var syncStatus = document.getElementById('hist-sync-status');
+      var countEl = document.getElementById('param-switcher-count');
+      if (headerUpd) {
+        headerUpd.textContent = isSample ?
+          (latest && latest.source === 'DEMO_FALLBACK' ? 'DEMO / SAMPLE DATA · ThingSpeak UNAVAILABLE' : 'DEMO / SAMPLE DATA · No live ThingSpeak sync') :
+          ('ThingSpeak History · ' + connMeta.key);
+      }
+      if (syncStatus) {
+        syncStatus.textContent = isSample ?
+          (latest && latest.source === 'DEMO_FALLBACK' ? 'ThingSpeak UNAVAILABLE · Showing Sample Data' : 'DEMO / SAMPLE DATA · No live ThingSpeak sync') :
+          ('ThingSpeak · ' + connMeta.key + (shell && latest.timestamp ? (' (' + shell.formatAge(latest.ageSec) + ')') : ''));
+      }
+      if (countEl) {
+        countEl.textContent = isSample ? '5 Sample Channels (DEMO)' : '5 Monitored Channels';
+      }
+      renderAnalysis(dataLayer);
+    }).catch(function () {
+      renderAnalysis(dataLayer);
+    });
   }
 
   function bindParamSwitcher(dataLayer) {
@@ -253,7 +285,7 @@
       current: cur.toFixed(1),
       trend: trend,
       state: 'NORMAL',
-      narrative: meta.name + ' observations are stable within calibrated campus baselines.'
+      narrative: meta.name + ' observations are stable within configured campus baseline ranges.'
     };
   }
 
@@ -301,7 +333,15 @@
     updateElem('stat-cur-val-unit', meta.unit);
     var curSub = document.getElementById('stat-cur-sub');
     if (curSub) {
-      curSub.textContent = 'Last reading received 4s ago';
+      var shell = getShell();
+      var isSample = shell ? shell.isSampleData(latestTelemetry) : (!latestTelemetry || latestTelemetry.isDemo || latestTelemetry.source !== 'THINGSPEAK');
+      if (isSample) {
+        curSub.textContent = latestTelemetry && latestTelemetry.source === 'DEMO_FALLBACK' ?
+          'DEMO fallback (ThingSpeak UNAVAILABLE)' : 'Sample data (no live ThingSpeak timestamp)';
+      } else {
+        curSub.textContent = latestTelemetry && latestTelemetry.timestamp ?
+          ('ThingSpeak reading ' + shell.formatAge(latestTelemetry.ageSec)) : 'Timestamp unavailable';
+      }
     }
   }
 
@@ -371,7 +411,7 @@
         formatTime(minItem.timestamp),
         'var(--color-state-normal)',
         'Lowest ' + meta.name + ' recorded (' + formatVal(minItem.value, meta.unit) + ')',
-        'Nocturnal baseline verified within calibrated nominal envelope',
+        'Nocturnal baseline verified within configured nominal range',
         'Duration: 2 hours',
         'Nominal',
         'badge-green'
@@ -393,14 +433,17 @@
 
     // 4. Latest
     if (curItem) {
+      var shell = getShell();
+      var isSample = shell ? shell.isSampleData(latestTelemetry) : (!latestTelemetry || latestTelemetry.isDemo || latestTelemetry.source !== 'THINGSPEAK');
+      var connKey = (latestTelemetry && latestTelemetry.connectivity) ? latestTelemetry.connectivity : 'UNAVAILABLE';
       rowsHtml += createObservationRow(
-        formatTime(curItem.timestamp),
-        'var(--color-secondary)',
-        'Active Telemetry Ingestion',
+        isSample ? 'SAMPLE' : formatTime(curItem.timestamp),
+        isSample ? 'var(--color-state-warning)' : 'var(--color-secondary)',
+        isSample ? 'Sample Latest Reading (DEMO)' : 'Latest ThingSpeak Reading',
         'Current reading ' + formatVal(curItem.value, meta.unit) + ' reflects ' + stats.trend.toLowerCase() + ' trend',
-        'Sync: 4s ago',
-        'Live',
-        'badge-green'
+        isSample ? 'Source: DEMO' : ('Status: ' + connKey),
+        isSample ? 'Sample' : connKey,
+        isSample ? '' : 'badge-green'
       );
     }
 
@@ -850,7 +893,7 @@
   function showEmptyState() {
     var box = document.getElementById('hist-chart-container');
     if (box) {
-      box.innerHTML = '<div class="state-insufficient-data" style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--color-text-muted);font-family:var(--font-telemetry);">INSUFFICIENT HISTORICAL OBSERVATIONS</div>';
+      box.innerHTML = '<div class="state-insufficient-data" style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--color-text-muted);font-family:var(--font-telemetry);">NO THINGSPEAK DATA AVAILABLE FOR SELECTED PARAMETER</div>';
     }
   }
 

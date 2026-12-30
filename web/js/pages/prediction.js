@@ -21,8 +21,42 @@
     var dataLayer = (typeof window !== 'undefined' && window.EnvoraDataLayer) ? window.EnvoraDataLayer : null;
     if (!dataLayer) return;
 
+    syncOperationalStatus(dataLayer);
     loadAndRenderPrediction(dataLayer);
     bindWindowButtons(dataLayer);
+  }
+
+  function syncOperationalStatus(dataLayer) {
+    if (typeof dataLayer.getLatestTelemetry !== 'function') return;
+    dataLayer.getLatestTelemetry().then(function (latest) {
+      var shell = (typeof window !== 'undefined' && window.EnvoraAppShell) ? window.EnvoraAppShell : null;
+      var isSample = shell ? shell.isSampleData(latest) : (!latest || latest.isDemo || latest.source !== 'THINGSPEAK');
+      var connMeta = shell ? shell.getConnectivityMeta(latest) : { key: 'DEMO', pillText: 'DEMO / SAMPLE DATA' };
+      if (shell && typeof shell.updateStatusIndicators === 'function') {
+        shell.updateStatusIndicators(latest);
+      }
+
+      var modeEl = document.getElementById('pred-op-mode');
+      var badgeEl = document.getElementById('pred-op-badge');
+      if (modeEl) {
+        if (latest && latest.source === 'DEMO_FALLBACK') {
+          modeEl.textContent = 'Operational Mode: DEMO / ThingSpeak UNAVAILABLE';
+        } else if (isSample) {
+          modeEl.textContent = 'Operational Mode: DEMO / SAMPLE DATA';
+        } else {
+          modeEl.textContent = 'Operational Mode: ThingSpeak Feed (' + connMeta.key + ')';
+        }
+      }
+      if (badgeEl) {
+        if (isSample) {
+          badgeEl.textContent = latest && latest.source === 'DEMO_FALLBACK' ? 'UNAVAILABLE' : 'SAMPLE';
+          badgeEl.className = 'badge badge-warning';
+        } else {
+          badgeEl.textContent = connMeta.key;
+          badgeEl.className = 'badge ' + (connMeta.isRealOnline ? 'badge-normal' : 'badge-warning');
+        }
+      }
+    }).catch(function () {});
   }
 
   function loadAndRenderPrediction(dataLayer) {

@@ -28,7 +28,7 @@
         <div class="station-node-card">
           <div class="node-header">
             <span>Threshold System</span>
-            <span class="node-status-online"><span class="pulse-dot"></span> Armed</span>
+            <span class="node-status-online">Sample Data</span>
           </div>
           <div class="node-name">North Quad Eco-Station #01</div>
           <div class="node-desc">5 Boundary Evaluators</div>
@@ -42,12 +42,12 @@
           <div class="station-pill">
             <span>North Quad Eco-Station #01</span>
           </div>
-          <div class="ticker-text" id="header-ticker-text">Threshold Monitor · 1 Active Breach</div>
+          <div class="ticker-text" id="header-ticker-text">DEMO / SAMPLE DATA · Evaluating Events</div>
         </div>
         <div class="header-right">
           <div class="hardware-pill">
-            <span class="pulse-dot"></span>
-            <span>ESP32 • ONLINE</span>
+            <span class="pulse-dot" style="display: none;"></span>
+            <span>DEMO / SAMPLE DATA</span>
           </div>
           <div class="avatar-pill" title="System Operator">OP</div>
         </div>
@@ -74,7 +74,7 @@
               <span class="alerts-summary-dot dot-active"></span>
               <div class="alerts-summary-info">
                 <span class="alerts-summary-label">Active</span>
-                <span class="alerts-summary-val" id="alerts-count-active">1 Active</span>
+                <span class="alerts-summary-val" id="alerts-count-active">0 Active</span>
               </div>
             </div>
             <div class="alerts-summary-pill">
@@ -88,7 +88,7 @@
               <span class="material-symbols-outlined alerts-summary-icon">history</span>
               <div class="alerts-summary-info">
                 <span class="alerts-summary-label">Total Window</span>
-                <span class="alerts-summary-val" id="alerts-count-total">5 Events (24H)</span>
+                <span class="alerts-summary-val" id="alerts-count-total">4 Events (Sample)</span>
               </div>
             </div>
           </div>
@@ -101,9 +101,9 @@
             <div class="segmented-control alerts-status-filter" role="group" aria-label="Status filter">
               <button class="segmented-btn active" data-alert-filter="ALL">All Events</button>
               <button class="segmented-btn" data-alert-filter="ACTIVE">
-                Active <span class="alerts-filter-count" id="filter-active-count">1</span>
+                Active <span class="alerts-filter-count" id="filter-active-count">0</span>
               </button>
-              <button class="segmented-btn" data-alert-filter="RESOLVED">Resolved (4)</button>
+              <button class="segmented-btn" data-alert-filter="RESOLVED" id="filter-resolved-btn">Resolved (4)</button>
             </div>
 
             <div class="alerts-filter-divider"></div>
@@ -142,9 +142,9 @@
           <div class="alerts-section-header">
             <div class="alerts-section-title-wrap">
               <span class="alerts-active-pulse"></span>
-              <h2 class="alerts-section-title" id="active-events-title">Active Environmental Events (1)</h2>
+              <h2 class="alerts-section-title" id="active-events-title">Active Environmental Events (0)</h2>
             </div>
-            <span class="alerts-section-sub">Real-time Station Feed</span>
+            <span class="alerts-section-sub" id="alerts-section-sub">DEMO / SAMPLE DATA</span>
           </div>
 
           <!-- Active Event Cards Grid (Populated dynamically) -->
@@ -232,9 +232,9 @@
               <p class="alerts-history-desc">Scannable ledger of sensory breaches and baseline returns logged within the telemetry window.</p>
             </div>
             <div class="alerts-history-meta">
-              <span id="alerts-history-count">Displaying 5 Events</span>
+              <span id="alerts-history-count">Displaying 4 Events</span>
               <span class="alerts-meta-sep">·</span>
-              <span class="alerts-policy-badge">Policy: Automated Audit Log</span>
+              <span class="alerts-policy-badge" id="alerts-policy-badge">Sample Event History (DEMO)</span>
             </div>
           </div>
 
@@ -277,24 +277,24 @@
             <div class="alerts-analysis-title-wrap">
               <div class="alerts-analysis-eyebrow">
                 <span class="alerts-analysis-label">Alert Context &amp; Threshold Inspection</span>
-                <span class="badge badge-warning" id="analysis-breach-badge">ACTIVE BREACH</span>
+                <span class="badge badge-normal" id="analysis-breach-badge">ALL NOMINAL</span>
               </div>
               <h3 class="alerts-analysis-title" id="analysis-title">
-                Environmental Noise Threshold Exceeded // Breach Progression
+                Environmental Baseline Stability // Nominal Range
               </h3>
             </div>
             <div class="alerts-analysis-metrics">
               <div class="alerts-metric-pill">
                 <span class="alerts-metric-sub">Current:</span>
-                <span class="alerts-metric-val" id="analysis-cur-val">74.2 rel RMS</span>
+                <span class="alerts-metric-val" id="analysis-cur-val">24.8 °C</span>
               </div>
               <div class="alerts-metric-pill">
                 <span class="alerts-metric-sub">Baseline Limit:</span>
-                <span class="alerts-metric-val" id="analysis-base-val">65.0 rel RMS</span>
+                <span class="alerts-metric-val" id="analysis-base-val">&lt; 32.0 °C</span>
               </div>
               <div class="alerts-metric-pill">
                 <span class="alerts-metric-sub">Breach Duration:</span>
-                <span class="alerts-metric-val" id="analysis-duration-val">18m</span>
+                <span class="alerts-metric-val" id="analysis-duration-val">0m</span>
               </div>
             </div>
           </div>
@@ -364,15 +364,15 @@
               </svg>
 
               <!-- Event Trigger Annotation Pill -->
-              <div class="alerts-callout-trigger">
-                <span class="alerts-trigger-label">EVENT TRIGGER</span>
-                <span class="alerts-trigger-val">14:18 (65.0 rel RMS)</span>
+              <div class="alerts-callout-trigger" id="alerts-callout-trigger">
+                <span class="alerts-trigger-label">SAMPLE EVENT</span>
+                <span class="alerts-trigger-val" id="alerts-callout-trigger-val">12:45 UTC (33.5 °C → Resolved)</span>
               </div>
 
-              <div class="alerts-callout-peak">
-                <span class="alerts-peak-sub">Peak Reading</span>
-                <span class="alerts-peak-val">74.2 rel RMS</span>
-                <span class="alerts-peak-time">14:32 Current</span>
+              <div class="alerts-callout-peak" id="alerts-callout-peak">
+                <span class="alerts-peak-sub">Current Sample</span>
+                <span class="alerts-peak-val" id="alerts-callout-peak-val">24.8 °C</span>
+                <span class="alerts-peak-time" id="alerts-callout-peak-time">Within Limit</span>
               </div>
             </div>
 

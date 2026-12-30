@@ -1,7 +1,7 @@
 # Project State: Campus Environmental Intelligence System (ENVORA)
 
-**Last Updated:** 2026-12-30  
-**Overall Status:** ThingSpeak-Only Architecture Revision Complete (`ESP32 → Wi-Fi → ThingSpeak → ENVORA`) — Blynk Removed, Authoritative Status & Connectivity Implemented, Sound RMS (Relative) Aligned  
+**Last Updated:** 2026-12-31  
+**Overall Status:** ThingSpeak-Only Demo-Data, Calibration & Alert-Consistency Corrections Complete — Verified Across All 6 Pages (Awaiting Review Before Commit/Push)  
 **Active Architecture:** ESP32 DevKit V1 → Wi-Fi → ThingSpeak → Custom Web App (HTML/CSS/JS)
 
 ---
@@ -27,6 +27,7 @@
 | **Final Compliance Review & Deliverables** | Strict compliance pass: removed confidence shading, removed station node 01 & continuous intake claims, corrected regional terminology, restored Scene 06 negative space, delivered contact sheet, fresh-load, spatial showcase, mobile suite & 20.32s video | 🟢 Complete | Verified: 140/140 tests passed, all 7 deliverables verified, all 6 monitoring pages 100% untouched |
 | **Visual Polish & Persistent CTA Pass** | Permanent frosted-olive `Check Signals` CTA outside scene containers (`dashboard.html`, contrast 8.66:1), fixed stray `</div></section>` after Scene 08, fixed 15 undefined CSS vars & brand underline, cleaned Hero/Scene 02/03/04/05/07/08 & mobile responsive layouts | 🟢 Complete | Verified: 140/140 automated tests passed, 25/25 CTA visibility/hit-tests & 10/10 live scene clicks to `dashboard.html` passed, 0 console errors, fresh desktop/mobile captures, before/after sheet & 20.32s WebM recorded |
 | **ThingSpeak-Only Architecture Revision** | Removed Blynk from active code, config & docs; added `firmware/config.example.h`; public read-only ThingSpeak integration (`&status=true`, 15s polling, `0–120s ONLINE / 121–300s STALE / >300s OFFLINE / invalid UNAVAILABLE`); ESP32-authoritative `NORMAL`/`WARNING` status; `Sound RMS (Relative)` labels (threshold marked provisional pending hardware calibration); 2 text-only landing copy edits | 🟢 Complete | Verified: data-layer tests, intelligence tests, 140/140 landing regression tests, zero active Blynk hits, zero secrets in `web/`, zero layout/CSS edits |
+| **Demo-Data, Calibration & Alert Consistency Pass** | Eliminated fake `ESP32 ONLINE` / `Live Stream Connected` / `5/5 Sensors Active` / timestamps in DEMO & fallback modes; added shared `EnvoraAppShell.updateStatusIndicators` across all 6 pages; removed `5 Calibrated Channels Active`, `NOISE SPL`, `VOC index`, and calibrated-baseline claims; fixed `live-monitoring.js` `assessOverallStation` mismatch; resolved contradictory `33.5°C` active alert vs `24.8°C` reading (0 Active / 4 Resolved in DEMO); excluded uncalibrated Sound RMS from alerts & report warnings; preserved ESP32-authoritative `NORMAL`/`WARNING` | 🟢 Complete | Verified: unit scenarios, static audits, headless Chrome CDP across all 6 pages + empty/stale ThingSpeak, 0 JS exceptions, all regression suites passed (not committed/pushed yet) |
 | **Phase 5** | Final Validation & Production Readiness | ⚪ Pending | Awaiting real ESP32 hardware calibration & ThingSpeak channel verification |
 
 ---
@@ -142,6 +143,10 @@
 - **Tracked Risks:**
   - Campus Wi-Fi instability during live demos (Mitigated via dual Live/Demo mode in frontend data layer).
   - MQ-135 warm-up drift (Mitigated via linear regression trend classification instead of absolute calibration).
+- **Remaining Hardware-Dependent Limitations:**
+  - Public read-only ThingSpeak Channel ID is not yet populated in `web/js/config.js`; live `ONLINE`/`STALE`/`OFFLINE` verification with physical ESP32 uploads awaits bench deployment.
+  - INMP441 Sound RMS warning thresholds remain provisional (`calibrated: false`) until physical hardware calibration.
+  - `alerts.html` static breach SVG curve and `reports.html` diurnal comparison text remain illustrative sample visuals until populated from live hardware history.
 
 ---
 

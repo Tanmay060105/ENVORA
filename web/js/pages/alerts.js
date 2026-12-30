@@ -21,6 +21,11 @@
   var currentParamFilter = 'ALL';
   var alertFsm = null;
   var alertLogData = [];
+  var latestTelemetry = null;
+
+  function getShell() {
+    return (typeof window !== 'undefined' && window.EnvoraAppShell) ? window.EnvoraAppShell : null;
+  }
 
   function init() {
     var dataLayer = (typeof window !== 'undefined' && window.EnvoraDataLayer) ? window.EnvoraDataLayer : null;
@@ -31,8 +36,17 @@
       alertFsm = intel.createAlertFSM();
     }
 
-    renderThresholdGrid(dataLayer, intel);
-    loadEventHistory(dataLayer, intel);
+    dataLayer.getLatestTelemetry().then(function (latest) {
+      latestTelemetry = latest;
+      var shell = getShell();
+      if (shell && typeof shell.updateStatusIndicators === 'function') {
+        shell.updateStatusIndicators(latest);
+      }
+      renderThresholdGridFromData(latest, intel);
+      loadEventHistory(dataLayer, intel, latest);
+    }).catch(function () {
+      loadEventHistory(dataLayer, intel, null);
+    });
     bindFilterButtons();
     bindAckButtons();
   }
@@ -40,36 +54,41 @@
   function renderThresholdGrid(dataLayer, intel) {
     dataLayer.getLatestTelemetry().then(function (data) {
       if (!data) return;
-
-      var evalRes = intel ? intel.evaluateEnvironmentalState(data) : null;
-
-      function getStatus(paramKey) {
-        if (!evalRes || !evalRes.parameterStates[paramKey]) return 'NORMAL';
-        return evalRes.parameterStates[paramKey].state;
-      }
-
-      setThresholdCard('thresh-temp',
-        data.temperature !== undefined && data.temperature !== null ? data.temperature.toFixed(1) + '°C' : 'UNAVAILABLE',
-        '< 32.0°C', getStatus('temperature'));
-
-      setThresholdCard('thresh-humidity',
-        data.humidity !== undefined && data.humidity !== null ? data.humidity.toFixed(1) + '%' : 'UNAVAILABLE',
-        '30.0 - 70.0%', getStatus('humidity'));
-
-      setThresholdCard('thresh-pressure',
-        data.pressure !== undefined && data.pressure !== null ? data.pressure.toFixed(1) + ' hPa' : 'UNAVAILABLE',
-        '990 - 1025 hPa', getStatus('pressure'));
-
-      setThresholdCard('thresh-gas',
-        data.gas_response !== undefined && data.gas_response !== null ? Math.round(data.gas_response) + ' raw' : 'UNAVAILABLE',
-        '< 900 raw', getStatus('gas_response'));
-
-      setThresholdCard('thresh-noise',
-        data.noise !== undefined && data.noise !== null ? data.noise.toFixed(1) + ' rel RMS' : 'UNAVAILABLE',
-        'Pending calibration', getStatus('noise'));
+      latestTelemetry = data;
+      renderThresholdGridFromData(data, intel);
     }).catch(function (err) {
       console.error('Threshold grid error:', err);
     });
+  }
+
+  function renderThresholdGridFromData(data, intel) {
+    if (!data) return;
+    var evalRes = intel ? intel.evaluateEnvironmentalState(data) : null;
+
+    function getStatus(paramKey) {
+      if (!evalRes || !evalRes.parameterStates[paramKey]) return 'UNAVAILABLE';
+      return evalRes.parameterStates[paramKey].state;
+    }
+
+    setThresholdCard('thresh-temp',
+      data.temperature !== undefined && data.temperature !== null ? data.temperature.toFixed(1) + '°C' : 'UNAVAILABLE',
+      '< 32.0°C', getStatus('temperature'));
+
+    setThresholdCard('thresh-humidity',
+      data.humidity !== undefined && data.humidity !== null ? data.humidity.toFixed(1) + '%' : 'UNAVAILABLE',
+      '30.0 - 70.0%', getStatus('humidity'));
+
+    setThresholdCard('thresh-pressure',
+      data.pressure !== undefined && data.pressure !== null ? data.pressure.toFixed(1) + ' hPa' : 'UNAVAILABLE',
+      '990 - 1025 hPa', getStatus('pressure'));
+
+    setThresholdCard('thresh-gas',
+      data.gas_response !== undefined && data.gas_response !== null ? Math.round(data.gas_response) + ' raw' : 'UNAVAILABLE',
+      '< 900 raw', getStatus('gas_response'));
+
+    setThresholdCard('thresh-noise',
+      data.noise !== undefined && data.noise !== null ? data.noise.toFixed(1) + ' rel RMS' : 'UNAVAILABLE',
+      'Pending calibration', getStatus('noise'));
   }
 
   function setThresholdCard(prefix, reading, threshold, status) {
@@ -85,39 +104,81 @@
     }
   }
 
-  function loadEventHistory(dataLayer, intel) {
+  function loadEventHistory(dataLayer, intel, latest) {
     if (!alertFsm) {
       renderActiveEvents([]);
       renderAuditTable([]);
       return;
     }
 
-    // Seed canonical audit baseline events with complete 5-parameter historical representation
-    var seedEvents = [
-      { paramKey: 'pressure', param: 'Atmospheric Pressure', val: 978.2, time: '02:10:00 UTC', desc: 'Barometric low pressure dip', zone: 'North Quad Central', resolve: true, safeVal: 1013.2 },
-      { paramKey: 'humidity', param: 'Humidity', val: 78.5, time: '04:12:00 UTC', desc: 'Relative humidity nocturnal crest', zone: 'East Garden Canopy', resolve: true, safeVal: 61.0 },
-      { paramKey: 'gas_response', param: 'MQ-135 Gas', val: 980.0, time: '11:42:00 UTC', desc: 'Volatile gas sensor response drift', zone: 'Quad Walkway South', resolve: true, safeVal: 450.0 },
-      { paramKey: 'temperature', param: 'Temperature', val: 33.5, time: '14:18:00 UTC', desc: 'Diurnal thermal boundary excursion', zone: 'Sensor Hub North', resolve: false },
-      { paramKey: 'noise', param: 'Environmental Noise', val: 74.2, time: '14:26:00 UTC', desc: 'Sustained acoustic perimeter threshold breach', zone: 'West Arch Gate', resolve: false }
-    ];
+    var shell = getShell();
+    var isSample = shell ? shell.isSampleData(latest) : (!latest || latest.isDemo || latest.source !== 'THINGSPEAK');
+    var sectionSub = document.getElementById('alerts-section-sub');
+    var policyBadge = document.getElementById('alerts-policy-badge');
 
-    seedEvents.forEach(function (e) {
-      // 2 consecutive readings to activate via FSM (K=2)
-      alertFsm.processObservation(e.paramKey, e.val, e.time);
-      alertFsm.processObservation(e.paramKey, e.val, e.time);
-
-      // Resolve completed historical events with 2 consecutive safe readings (K=2)
-      if (e.resolve) {
-        alertFsm.processObservation(e.paramKey, e.safeVal, e.time);
-        alertFsm.processObservation(e.paramKey, e.safeVal, e.time);
+    if (isSample) {
+      if (sectionSub) {
+        sectionSub.textContent = (latest && latest.source === 'DEMO_FALLBACK') ?
+          'DEMO / SAMPLE DATA · ThingSpeak UNAVAILABLE' :
+          'DEMO / SAMPLE DATA · Consistent with sample readings';
       }
-    });
+      if (policyBadge) policyBadge.textContent = 'Sample Event History (DEMO)';
 
-    alertLogData = alertFsm.getAlerts();
-    updateSummaryCounts();
-    renderActiveEvents(alertLogData);
-    renderAuditTable(alertLogData);
-    updateAnalysisVisualization(alertLogData);
+      // Consistent sample historical events — every prior excursion resolves cleanly
+      // to the current nominal sample readings (24.8°C, 61.0%, 1013.2 hPa, 469 raw).
+      // Sound RMS (INMP441) is excluded while thresholds remain provisional pre-calibration.
+      var seedEvents = [
+        { paramKey: 'pressure', param: 'Atmospheric Pressure', val: 978.2, time: '02:10 UTC (Sample)', resolve: true, safeVal: 1013.2 },
+        { paramKey: 'humidity', param: 'Humidity', val: 78.5, time: '04:12 UTC (Sample)', resolve: true, safeVal: 61.0 },
+        { paramKey: 'gas_response', param: 'MQ-135 Gas', val: 980.0, time: '11:42 UTC (Sample)', resolve: true, safeVal: 469.0 },
+        { paramKey: 'temperature', param: 'Temperature', val: 33.5, time: '12:45 UTC (Sample)', resolve: true, safeVal: 24.8 }
+      ];
+
+      seedEvents.forEach(function (e) {
+        // 2 consecutive readings to activate via FSM (K=2)
+        alertFsm.processObservation(e.paramKey, e.val, e.time);
+        alertFsm.processObservation(e.paramKey, e.val, e.time);
+
+        // Resolve completed historical excursions against current nominal sample state (K=2)
+        if (e.resolve) {
+          alertFsm.processObservation(e.paramKey, e.safeVal, e.time);
+          alertFsm.processObservation(e.paramKey, e.safeVal, e.time);
+        }
+      });
+
+      alertLogData = alertFsm.getAlerts();
+      updateSummaryCounts();
+      renderActiveEvents(alertLogData);
+      renderAuditTable(alertLogData);
+      updateAnalysisVisualization(alertLogData);
+      return;
+    }
+
+    // LIVE mode: derive alert history strictly from ThingSpeak feeds (never fake seed events).
+    if (sectionSub) sectionSub.textContent = 'ThingSpeak Feed · ESP32 status: ' + (latest.status || 'UNAVAILABLE');
+    if (policyBadge) policyBadge.textContent = 'ThingSpeak Event Evaluation';
+
+    var evalParams = ['temperature', 'humidity', 'pressure', 'gas_response'];
+    Promise.all(evalParams.map(function (p) {
+      return dataLayer.getHistoricalFeeds(p, '24H').then(function (series) {
+        return { param: p, series: Array.isArray(series) ? series : [] };
+      }).catch(function () {
+        return { param: p, series: [] };
+      });
+    })).then(function (results) {
+      results.forEach(function (entry) {
+        entry.series.forEach(function (pt) {
+          if (pt && typeof pt.value === 'number') {
+            alertFsm.processObservation(entry.param, pt.value, pt.timestamp);
+          }
+        });
+      });
+      alertLogData = alertFsm.getAlerts();
+      updateSummaryCounts();
+      renderActiveEvents(alertLogData);
+      renderAuditTable(alertLogData);
+      updateAnalysisVisualization(alertLogData);
+    });
   }
 
   function updateSummaryCounts() {
@@ -129,19 +190,33 @@
       else resolvedCount++;
     });
 
+    var shell = getShell();
+    var isSample = shell ? shell.isSampleData(latestTelemetry) : (!latestTelemetry || latestTelemetry.isDemo || latestTelemetry.source !== 'THINGSPEAK');
+    var espWarn = latestTelemetry && latestTelemetry.source === 'THINGSPEAK' && latestTelemetry.status === 'WARNING';
+
     var countActiveEl = document.getElementById('alerts-count-active');
     var countResolvedEl = document.getElementById('alerts-count-resolved');
     var countTotalEl = document.getElementById('alerts-count-total');
     var filterActiveCountEl = document.getElementById('filter-active-count');
+    var filterResolvedBtn = document.getElementById('filter-resolved-btn');
     var activeTitleEl = document.getElementById('active-events-title');
     var tickerEl = document.getElementById('header-ticker-text');
 
     if (countActiveEl) countActiveEl.textContent = activeCount + ' Active';
     if (countResolvedEl) countResolvedEl.textContent = resolvedCount + ' Resolved';
-    if (countTotalEl) countTotalEl.textContent = alertLogData.length + ' Events (24H)';
+    if (countTotalEl) countTotalEl.textContent = alertLogData.length + (isSample ? ' Events (Sample)' : ' Events (24H)');
     if (filterActiveCountEl) filterActiveCountEl.textContent = activeCount;
+    if (filterResolvedBtn) filterResolvedBtn.textContent = 'Resolved (' + resolvedCount + ')';
     if (activeTitleEl) activeTitleEl.textContent = 'Active Environmental Events (' + activeCount + ')';
-    if (tickerEl) tickerEl.textContent = 'Threshold Monitor · ' + activeCount + ' Active Breach' + (activeCount === 1 ? '' : 'es');
+    if (tickerEl) {
+      if (isSample) {
+        tickerEl.textContent = 'DEMO / SAMPLE DATA · ' + activeCount + ' Active · ' + resolvedCount + ' Resolved';
+      } else if (espWarn) {
+        tickerEl.textContent = 'ESP32 Status: WARNING · ' + activeCount + ' Client Threshold Event' + (activeCount === 1 ? '' : 's');
+      } else {
+        tickerEl.textContent = 'Threshold Monitor · ' + activeCount + ' Active Breach' + (activeCount === 1 ? '' : 'es');
+      }
+    }
   }
 
   function renderActiveEvents(alerts) {
@@ -149,13 +224,34 @@
     if (!container) return;
 
     var activeAlerts = alerts.filter(function (a) { return a.status === 'ACTIVE'; });
+    var shell = getShell();
+    var isSample = shell ? shell.isSampleData(latestTelemetry) : (!latestTelemetry || latestTelemetry.isDemo || latestTelemetry.source !== 'THINGSPEAK');
+    var espReportedWarning = latestTelemetry && latestTelemetry.source === 'THINGSPEAK' && latestTelemetry.status === 'WARNING';
     container.innerHTML = '';
+
+    // Preserve ESP32-authoritative WARNING even when client-side threshold checks emit 0 events.
+    if (espReportedWarning && activeAlerts.length === 0) {
+      var fwEl = document.createElement('div');
+      fwEl.className = 'alerts-event-card event-warning';
+      fwEl.innerHTML =
+        '<div class="alerts-event-top">' +
+          '<div class="alerts-event-tag-wrap">' +
+            '<span class="badge badge-warning">WARNING</span>' +
+            '<span class="alerts-event-zone">Source: ESP32 / ThingSpeak</span>' +
+          '</div>' +
+        '</div>' +
+        '<p class="alerts-event-desc">ESP32 firmware reports overall status <strong>WARNING</strong> via ThingSpeak status field. Client-side history checks did not override this status.</p>';
+      container.appendChild(fwEl);
+      return;
+    }
 
     if (activeAlerts.length === 0) {
       var emptyEl = document.createElement('div');
       emptyEl.className = 'alerts-empty-card';
       emptyEl.innerHTML = '<span class="material-symbols-outlined" style="color: var(--color-secondary); font-size: 22px;">verified</span>' +
-        '<div><strong style="color: var(--color-primary);">All Parameters Nominal:</strong> Zero active environmental breaches detected across campus monitoring nodes.</div>';
+        '<div><strong style="color: var(--color-primary);">' +
+          (isSample ? 'All Sample Parameters Nominal (DEMO):' : 'All Parameters Nominal:') +
+        '</strong> Zero active threshold breaches. Prior sample excursions are marked RESOLVED to stay consistent with current readings.</div>';
       container.appendChild(emptyEl);
       return;
     }
@@ -165,16 +261,13 @@
       var isCritical = alert.severity === 'CRITICAL';
       card.className = 'alerts-event-card ' + (isCritical ? 'event-critical' : 'event-warning');
 
-      var zoneStr = alert.paramKey === 'noise' ? 'West Arch Gate' :
-                    alert.paramKey === 'gas_response' ? 'Quad Walkway South' :
-                    alert.paramKey === 'temperature' ? 'Sensor Hub North' :
-                    alert.paramKey === 'humidity' ? 'East Garden Canopy' : 'North Quad Central';
+      var zoneStr = isSample ? 'Sample Data (Demo)' : 'North Quad Station';
 
-      var descStr = alert.paramKey === 'noise' ? 'Sustained acoustic perimeter threshold breach detected adjacent to west delivery gateway.' :
-                    alert.paramKey === 'gas_response' ? 'Elevated volatile gas sensor response detected during localized activity.' :
-                    alert.paramKey === 'temperature' ? 'Diurnal thermal boundary excursion exceeding nominal baseline threshold.' :
-                    alert.paramKey === 'humidity' ? 'Relative humidity nocturnal crest exceeding nominal baseline threshold.' :
-                    'Barometric pressure depression detected below nominal calibrated threshold.';
+      var descStr = alert.paramKey === 'noise' ? 'Relative Sound RMS reading logged (threshold pending calibration).' :
+                    alert.paramKey === 'gas_response' ? 'Elevated MQ-135 raw sensor response above configured threshold.' :
+                    alert.paramKey === 'temperature' ? 'Ambient temperature excursion above configured baseline threshold.' :
+                    alert.paramKey === 'humidity' ? 'Relative humidity outside configured nominal band.' :
+                    'Barometric pressure outside configured nominal threshold.';
 
       var deltaStr = '';
       if (alert.paramKey === 'noise') {
@@ -288,6 +381,10 @@
     var baseValEl = document.getElementById('analysis-base-val');
     var durValEl = document.getElementById('analysis-duration-val');
 
+    var triggerValEl = document.getElementById('alerts-callout-trigger-val');
+    var peakValEl = document.getElementById('alerts-callout-peak-val');
+    var peakTimeEl = document.getElementById('alerts-callout-peak-time');
+
     if (activeAlert) {
       if (titleEl) titleEl.textContent = activeAlert.param + ' Threshold Exceeded // Breach Progression';
       if (badgeEl) {
@@ -296,16 +393,33 @@
       }
       if (curValEl) curValEl.textContent = activeAlert.value;
       if (baseValEl) baseValEl.textContent = activeAlert.thresh.indexOf('Limit') !== -1 ? activeAlert.thresh : 'Limit ' + activeAlert.thresh;
-      if (durValEl) durValEl.textContent = '18m';
+      if (durValEl) durValEl.textContent = 'Active';
+      if (triggerValEl) triggerValEl.textContent = activeAlert.time + ' (' + activeAlert.value + ')';
+      if (peakValEl) peakValEl.textContent = activeAlert.value;
+      if (peakTimeEl) peakTimeEl.textContent = 'Active';
+    } else if (latestTelemetry && latestTelemetry.source === 'THINGSPEAK' && latestTelemetry.status === 'WARNING') {
+      if (titleEl) titleEl.textContent = 'ESP32-Reported WARNING Status // ThingSpeak Telemetry';
+      if (badgeEl) {
+        badgeEl.textContent = 'ESP32 WARNING';
+        badgeEl.className = 'badge badge-warning';
+      }
+      if (curValEl) curValEl.textContent = (latestTelemetry.temperature !== null ? latestTelemetry.temperature.toFixed(1) + ' °C' : 'UNAVAILABLE');
+      if (baseValEl) baseValEl.textContent = 'ESP32 Authoritative';
+      if (durValEl) durValEl.textContent = 'Active';
     } else {
+      var curTempStr = (latestTelemetry && latestTelemetry.temperature !== null && latestTelemetry.temperature !== undefined) ?
+        latestTelemetry.temperature.toFixed(1) + ' °C' : 'Nominal';
       if (titleEl) titleEl.textContent = 'Environmental Baseline Stability // Nominal Range';
       if (badgeEl) {
         badgeEl.textContent = 'ALL NOMINAL';
         badgeEl.className = 'badge badge-normal';
       }
-      if (curValEl) curValEl.textContent = 'Nominal';
-      if (baseValEl) baseValEl.textContent = 'Active';
+      if (curValEl) curValEl.textContent = curTempStr;
+      if (baseValEl) baseValEl.textContent = '< 32.0 °C';
       if (durValEl) durValEl.textContent = '0m';
+      if (triggerValEl) triggerValEl.textContent = '12:45 UTC (33.5 °C → Resolved)';
+      if (peakValEl) peakValEl.textContent = curTempStr;
+      if (peakTimeEl) peakTimeEl.textContent = 'Within Limit';
     }
   }
 

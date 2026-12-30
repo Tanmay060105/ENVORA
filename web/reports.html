@@ -27,8 +27,8 @@
       <div class="app-sidebar-bottom">
         <div class="station-node-card">
           <div class="node-header">
-            <span>Report Generator</span>
-            <span class="node-status-online"><span class="pulse-dot"></span> Ready</span>
+            <span>Report Status</span>
+            <span class="node-status-online">Sample Data</span>
           </div>
           <div class="node-name">North Quad Eco-Station #01</div>
           <div class="node-desc">Academic Summary Export</div>
@@ -42,12 +42,12 @@
           <div class="station-pill">
             <span>North Quad Eco-Station #01</span>
           </div>
-          <div class="ticker-text" id="header-ticker-text">Archival Environmental Report · Synchronized</div>
+          <div class="ticker-text" id="header-ticker-text">DEMO / SAMPLE DATA · Archival Report</div>
         </div>
         <div class="header-right">
           <div class="hardware-pill">
-            <span class="pulse-dot"></span>
-            <span>ESP32 • ONLINE</span>
+            <span class="pulse-dot" style="display: none;"></span>
+            <span>DEMO / SAMPLE DATA</span>
           </div>
           <div class="avatar-pill" title="System Operator">OP</div>
         </div>
@@ -96,7 +96,7 @@
         <div class="reports-meta-banner">
           <div class="reports-meta-left">
             <span class="reports-meta-dot"></span>
-            <span id="reports-meta-window">Telemetry Window: 24h Synchronized • Refreshed 2m ago (14:32 EDT)</span>
+            <span id="reports-meta-window">DEMO / SAMPLE DATA · No live ThingSpeak feed</span>
           </div>
           <div class="reports-meta-right">
             <span>Station: <strong class="reports-meta-strong">North Quad Eco-Station #01</strong></span>
@@ -151,13 +151,13 @@
               <div class="reports-exec-card">
                 <span class="reports-exec-label">Active &amp; Resolved</span>
                 <div class="reports-exec-value" id="exec-alerts-counts">
-                  <span style="color:#ba1a1a;font-weight:700;" id="exec-active-count">1</span>
+                  <span style="color:#ba1a1a;font-weight:700;" id="exec-active-count">0</span>
                   <span style="font-size:12px;color:var(--color-text-muted);">active</span>
                   <span style="font-size:11px;color:var(--color-text-muted);margin:0 2px;">•</span>
                   <span style="color:var(--color-secondary);font-weight:700;" id="exec-resolved-count">4</span>
                   <span style="font-size:12px;color:var(--color-text-muted);">res.</span>
                 </div>
-                <span class="reports-exec-sub" id="exec-alerts-desc">Noise &amp; Gas peaks</span>
+                <span class="reports-exec-sub" id="exec-alerts-desc">Sample excursions resolved</span>
               </div>
 
               <!-- Data Coverage Card -->
@@ -344,7 +344,7 @@
               <!-- Compact Alert Stats Row -->
               <div class="reports-alert-stats-row">
                 <div class="reports-alert-stat-card">
-                  <span class="reports-alert-stat-val" id="alert-stat-total">5</span>
+                  <span class="reports-alert-stat-val" id="alert-stat-total">4</span>
                   <span class="reports-alert-stat-label">Total Alerts</span>
                 </div>
                 <div class="reports-alert-stat-card">
@@ -352,7 +352,7 @@
                   <span class="reports-alert-stat-label">Warnings</span>
                 </div>
                 <div class="reports-alert-stat-card">
-                  <span class="reports-alert-stat-val error" id="alert-stat-critical">1</span>
+                  <span class="reports-alert-stat-val error" id="alert-stat-critical">0</span>
                   <span class="reports-alert-stat-label">Critical</span>
                 </div>
                 <div class="reports-alert-stat-card">
@@ -364,24 +364,24 @@
               <!-- Most Significant Environmental Event Card -->
               <div class="reports-event-highlight">
                 <div class="reports-event-header">
-                  <span class="reports-event-title-eyebrow">Most Significant Environmental Event</span>
-                  <span class="reports-event-badge" id="event-hl-badge">Active Warning</span>
+                  <span class="reports-event-title-eyebrow">Most Significant Sample Event</span>
+                  <span class="reports-event-badge" id="event-hl-badge">Resolved (Sample)</span>
                 </div>
                 <h4 class="reports-event-main-title" id="event-hl-title">
-                  Relative Sound RMS Peak (74.2 rel RMS; threshold pending calibration)
+                  Temperature Excursion (33.5 °C → Recovered to 24.8 °C)
                 </h4>
                 <div class="reports-event-metrics-grid">
                   <div>
-                    <span class="reports-event-meta-label">Active Duration</span>
-                    <div class="reports-event-meta-val" id="event-hl-duration">14 minutes active</div>
+                    <span class="reports-event-meta-label">Current State</span>
+                    <div class="reports-event-meta-val" id="event-hl-duration">Resolved (NORMAL)</div>
                   </div>
                   <div>
-                    <span class="reports-event-meta-label">Dispersion Status</span>
-                    <div class="reports-event-meta-val" id="event-hl-dispersion">Normal acoustic dissipation</div>
+                    <span class="reports-event-meta-label">Sound RMS Status</span>
+                    <div class="reports-event-meta-val" id="event-hl-dispersion">Provisional (pending calibration)</div>
                   </div>
                 </div>
                 <div class="reports-event-root-note" id="event-hl-root">
-                  <strong class="reports-meta-strong">Root Context:</strong> North quad turf maintenance and student pedestrian assembly generating transient acoustic elevation.
+                  <strong class="reports-meta-strong">Data Note:</strong> SAMPLE DATA preview. All historical sample excursions are resolved to match the current 24.8°C nominal sample state.
                 </div>
               </div>
 
@@ -389,9 +389,9 @@
               <div class="reports-event-secondary">
                 <div class="reports-event-sec-left">
                   <span class="material-symbols-outlined">check_circle</span>
-                  <span id="event-sec-title">MQ-135 Gas Response Peak (682 raw)</span>
+                  <span id="event-sec-title">MQ-135 Gas Response Excursion (980 raw)</span>
                 </div>
-                <span class="reports-event-sec-right" id="event-sec-time">Resolved at 11:45 EDT</span>
+                <span class="reports-event-sec-right" id="event-sec-time">Resolved (Sample)</span>
               </div>
             </div>
           </section>

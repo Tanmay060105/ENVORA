@@ -64,15 +64,18 @@
   // In-Memory Cache Store
   var _cache = {};
 
-  // Deterministic DEMO sample fixtures representing nominal campus conditions
+  // Deterministic DEMO sample fixtures representing nominal campus conditions.
+  // NOTE: timestamp is intentionally null and online is false so DEMO mode NEVER
+  // fabricates ThingSpeak created_at timestamps or claims real ESP32 connectivity.
   var NOMINAL_LATEST_FIXTURE = Object.freeze({
-    timestamp: '2026-11-20T14:32:00Z',
+    timestamp: null,         // No ThingSpeak created_at in DEMO mode
+    sampleReferenceTime: '2026-11-20T14:32:00Z',
     temperature: 24.8,       // °C (BME280, field1)
     humidity: 61.0,          // % RH (BME280, field2)
     pressure: 1013.2,        // hPa (BME280, field3)
     gas_response: 469,       // raw ADC (MQ-135, field4)
     noise: 48.0,             // Sound RMS Relative (INMP441, field5 — uncalibrated)
-    status: 'NORMAL',        // ESP32-reported status (DEMO fixture)
+    status: 'NORMAL',        // Sample status (DEMO fixture)
     statusSource: 'DEMO_FIXTURE',
     availability: {
       temperature: true,
@@ -81,10 +84,11 @@
       gas_response: true,
       noise: true
     },
-    connectivity: 'ONLINE',
-    freshness: 'LIVE',
-    online: true,
-    ageSec: 0,
+    connectivity: 'DEMO',
+    freshness: 'DEMO',
+    online: false,
+    ageSec: null,
+    isDemo: true,
     mode: 'DEMO',
     source: 'DEMO',
     error: null
@@ -217,6 +221,7 @@
       freshness: conn.freshness,
       online: conn.online,
       ageSec: conn.ageSec,
+      isDemo: false,
       mode: 'LIVE',
       source: 'THINGSPEAK',
       error: null
@@ -333,18 +338,25 @@
       return Object.assign({}, normalized);
     }).catch(function (err) {
       if (_cache[cacheKey] && _cache[cacheKey].data) {
-        var staleRecord = Object.assign({}, _cache[cacheKey].data);
-        staleRecord.freshness = 'STALE';
-        staleRecord.connectivity = 'STALE';
-        staleRecord.online = false;
-        staleRecord.error = err.message;
-        return staleRecord;
+        var cachedRec = Object.assign({}, _cache[cacheKey].data);
+        var recheckCached = computeConnectivity(cachedRec.timestamp);
+        cachedRec.connectivity = recheckCached.connectivity === 'ONLINE' ? 'STALE' : recheckCached.connectivity;
+        cachedRec.freshness = recheckCached.freshness === 'LIVE' ? 'STALE' : recheckCached.freshness;
+        cachedRec.online = false;
+        cachedRec.ageSec = recheckCached.ageSec;
+        cachedRec.isDemo = false;
+        cachedRec.error = err.message;
+        return cachedRec;
       }
 
       var fallback = Object.assign({}, NOMINAL_LATEST_FIXTURE);
+      fallback.timestamp = null;
+      fallback.ageSec = null;
       fallback.freshness = 'UNAVAILABLE';
       fallback.connectivity = 'UNAVAILABLE';
       fallback.online = false;
+      fallback.isDemo = true;
+      fallback.mode = 'LIVE';
       fallback.source = 'DEMO_FALLBACK';
       fallback.statusSource = 'DEMO_FALLBACK';
       fallback.error = err.message;
@@ -388,13 +400,9 @@
         return _cache[cacheKey].data.slice();
       }
 
-      return DETERMINISTIC_HISTORICAL_FIXTURE.map(function (item) {
-        return {
-          timestamp: item.timestamp,
-          value: item[parameter],
-          status: item.status
-        };
-      });
+      // In LIVE mode with unreachable ThingSpeak and no cached history, return []
+      // so charts show explicit unavailable/insufficient state instead of fake live history.
+      return [];
     });
   }
 
@@ -404,13 +412,15 @@
   function getDeviceStatus() {
     if (_config.mode !== 'LIVE' || !_config.thingspeakChannelId) {
       return Promise.resolve({
-        online: true,
-        connectivity: 'ONLINE',
-        freshness: 'LIVE',
+        online: false,
+        connectivity: 'DEMO',
+        freshness: 'DEMO',
+        isDemo: true,
         status: NOMINAL_LATEST_FIXTURE.status,
-        lastTransmission: NOMINAL_LATEST_FIXTURE.timestamp,
-        ageSec: 0,
-        mode: 'DEMO'
+        lastTransmission: null,
+        ageSec: null,
+        mode: 'DEMO',
+        source: 'DEMO'
       });
     }
 
@@ -419,10 +429,13 @@
         online: latest.online,
         connectivity: latest.connectivity,
         freshness: latest.freshness,
+        isDemo: Boolean(latest.isDemo),
         status: latest.status,
         lastTransmission: latest.timestamp,
         ageSec: latest.ageSec,
-        mode: 'LIVE'
+        mode: 'LIVE',
+        source: latest.source,
+        error: latest.error || null
       };
     });
   }
